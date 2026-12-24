@@ -1,0 +1,942 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, NOW, SOCIALS } from '../consts';
+
+const principles = [
+  {
+    icon: 'leaf' as const,
+    title: '安静地做东西',
+    text: '好的工具应该安静，好的设计应该让人舒展。不追逐每一个热点，把注意力留给真正想解决的问题。',
+  },
+  {
+    icon: 'pen' as const,
+    title: '先完成，再完美',
+    text: '想得再多，不如先做出一个粗糙的版本。东西做出来，才有机会被修改、被使用、被喜欢。',
+  },
+  {
+    icon: 'heart' as const,
+    title: '保持好奇，保持记录',
+    text: '相信普通日子里有值得记下的东西。写下来，既是整理自己，也是给未来的自己留一封回信。',
+  },
+];
+
+const timeline = [
+  {
+    time: '2026 · 现在',
+    title: '把「有余」慢慢写满',
+    text: '继续打磨这个博客，也把手头几个小项目一点点做好。不着急，但一直在往前走。',
+  },
+  {
+    time: '2026 · 冬',
+    title: '「有余」正式上线',
+    text: '从配色、字体到每一篇文章，都是自己一点点搭起来的。终于有了一个可以安静写字的地方。',
+  },
+  {
+    time: '2026 · 秋',
+    title: '把想法做成东西',
+    text: '开始把零散的念头整理成文章，也做一些小工具：互动贺卡、桌面宠物、聊天助手……做出来本身，就是回报。',
+  },
+  {
+    time: '更早',
+    title: '对「做东西」产生兴趣',
+    text: '从第一张网页、第一个小脚本开始，喜欢上那种「脑子里想的东西，真的在屏幕上跑起来」的感觉。',
+  },
+];
+---
+
+<BaseLayout
+  title="关于"
+  description="关于 Ranluo 和「有余」：一个写代码、也写字的人，以及他想在这个博客里记录的事。"
+>
+  <section class="about-head">
+    <div class="wrap about-head__grid">
+      <div class="about-head__copy">
+        <p class="kicker reveal">ABOUT · 关于</p>
+        <h1 class="about-head__title reveal" style="--reveal-delay:70ms">你好，<br />我是 <em>Ranluo</em>。</h1>
+        <p class="about-head__lede reveal" style="--reveal-delay:140ms">
+          一个喜欢在屏幕前琢磨东西的人。写代码，也写字；喜欢把复杂的事讲简单，也喜欢把普通的日子过具体。
+        </p>
+        <div class="about-head__actions reveal" style="--reveal-delay:200ms">
+          <a class="btn" href={`mailto:${SITE.email}`}>给我写封信 <Icon name="mail" size={16} /></a>
+          <a class="btn btn--ghost" href={SITE.github} target="_blank" rel="noopener noreferrer">
+            GitHub <Icon name="github" size={16} />
+          </a>
+        </div>
+      </div>
+
+      <aside class="id-card reveal" style="--reveal-delay:150ms" aria-label="Ranluo 的个人名片">
+        <div class="id-card__top">
+          <span>YOUYU · ID CARD</span>
+          <span>NO. 001</span>
+        </div>
+        <div class="id-card__photo">
+          <span class="id-card__sun" aria-hidden="true"></span>
+          <div class="id-card__avatar">
+            <img src="/images/avatar.png" alt="Ranluo 的头像" width="460" height="460" />
+          </div>
+          <span class="id-card__stamp">保持好奇</span>
+        </div>
+        <div class="id-card__info">
+          <div>
+            <span>NAME · 名字</span>
+            <strong>Ranluo</strong>
+          </div>
+          <div>
+            <span>ROLE · 身份</span>
+            <strong>写代码，也写字</strong>
+          </div>
+          <div>
+            <span>BASE · 坐标</span>
+            <strong>中国 · 南方</strong>
+          </div>
+          <div>
+            <span>STATUS · 状态</span>
+            <strong class="id-card__status"><i class="status-dot"></i>慢慢更新中</strong>
+          </div>
+        </div>
+        <div class="id-card__barcode" aria-hidden="true"></div>
+        <div class="id-card__foot">
+          <span>{SITE.url.replace('https://', '')}</span>
+          <span>EST. {SITE.since}</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="about-body">
+    <div class="wrap">
+      <div class="about-intro">
+        <div class="about-story reveal">
+          <p class="kicker">HELLO · 关于我</p>
+          <h2 class="section-title">一个把好奇变成<em>作品</em>的人</h2>
+          <p class="about-story__lead">
+            如果要用一句话介绍自己，大概会是：一个对世界保持好奇，并试图把好奇变成作品的人。
+          </p>
+          <p>
+            我平时主要和代码、界面、文字打交道。喜欢前端里那些看得见、摸得着的部分——一行 CSS
+            让版面舒展开来，一个交互让人会心一笑；也喜欢写东西时，把模糊的念头一点点厘清的过程。
+          </p>
+          <p>
+            工作之外，我做过互动贺卡、桌面宠物、聊天决策助手，也整理过一些给别人用的技能和工具。它们大多不算轰轰烈烈，但每一个都解决了我自己的某个小问题，或者只是单纯地让我觉得好玩。
+          </p>
+          <p>
+            这个博客叫「有余」。一方面是希望自己做事能游刃有余，另一方面也是提醒自己：日子要留一点空，不必排得太满。这里不追热点，也不教人成功，只是诚实地记录一些还在想的事。
+          </p>
+          <p class="about-story__sign">— Ranluo，写于 2026 年冬</p>
+        </div>
+
+        <aside class="quick-card reveal" style="--reveal-delay:100ms">
+          <p class="kicker kicker--plain">QUICK FACTS · 小档案</p>
+          <dl class="quick-list">
+            <div>
+              <dt>名字</dt>
+              <dd>Ranluo / Chen Ranluo</dd>
+            </div>
+            <div>
+              <dt>正在做</dt>
+              <dd>写代码、写字、做小东西</dd>
+            </div>
+            <div>
+              <dt>坐标</dt>
+              <dd>中国 · 南方</dd>
+            </div>
+            <div>
+              <dt>状态</dt>
+              <dd class="quick-list__status"><i class="status-dot"></i>慢慢更新中</dd>
+            </div>
+            <div>
+              <dt>联系</dt>
+              <dd><a class="link-underline" href={`mailto:${SITE.email}`}>写封信给我</a></dd>
+            </div>
+          </dl>
+          <div class="quick-card__socials">
+            {
+              SOCIALS.map((s) => (
+                <a
+                  href={s.href}
+                  target={s.href.startsWith('http') ? '_blank' : undefined}
+                  rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  aria-label={s.label}
+                  title={s.label}
+                >
+                  <Icon name={s.icon as 'github' | 'mail' | 'rss'} size={16} />
+                </a>
+              ))
+            }
+          </div>
+          <p class="quick-card__note">「有余」取自「游刃有余」，也取自「留有余地」。</p>
+        </aside>
+      </div>
+
+      <div class="principles reveal">
+        <div class="about-subhead">
+          <div>
+            <p class="kicker">BELIEFS · 我在意的事</p>
+            <h2 class="section-title">三条小小的<em>原则</em></h2>
+          </div>
+        </div>
+        <div class="principles__grid">
+          {
+            principles.map((item, i) => (
+              <article class="principle">
+                <div class="principle__top">
+                  <span class="principle__icon"><Icon name={item.icon} size={19} /></span>
+                  <span class="principle__no">0{i + 1}</span>
+                </div>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="about-split">
+        <div class="timeline-block reveal">
+          <p class="kicker">TIMELINE · 一些节点</p>
+          <h2 class="section-title">慢慢走到<em>这里</em></h2>
+          <ol class="timeline">
+            {
+              timeline.map((item) => (
+                <li class="timeline__item">
+                  <span class="timeline__time">{item.time}</span>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+
+        <aside class="now-panel reveal" style="--reveal-delay:100ms">
+          <div class="now-panel__head">
+            <p class="kicker kicker--light kicker--plain">NOW · 此刻</p>
+            <i class="status-dot status-dot--light"></i>
+          </div>
+          <h2>最近的日子</h2>
+          <p class="now-panel__intro">一些此刻正在做的事。它们会慢慢变化，就像日子本身一样。</p>
+          <ul class="now-list">
+            {
+              NOW.map((item) => (
+                <li>
+                  <span>{item.label}</span>
+                  <strong>{item.value}</strong>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="now-panel__foot">最后更新 · 2026 年冬</p>
+        </aside>
+      </div>
+
+      <div class="about-contact reveal">
+        <div>
+          <p class="kicker">SAY HELLO · 来聊天吧</p>
+          <h2>想聊聊的话，<br />我的邮箱一直开着。</h2>
+        </div>
+        <div class="about-contact__actions">
+          <a class="btn" href={`mailto:${SITE.email}`}>写封信 <Icon name="arrow-up-right" size={16} /></a>
+          <a class="link-arrow" href="/blog/">或者，先读读我的文章 <Icon name="arrow-right" size={15} /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ============================== HEAD ============================== */
+  .about-head {
+    position: relative;
+    padding-block: clamp(2.8rem, 6vw, 5rem) clamp(2.5rem, 5vw, 4rem);
+    background: radial-gradient(44% 58% at 84% 42%, var(--accent-wash) 0%, transparent 72%);
+    overflow: clip;
+  }
+
+  .about-head__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    align-items: center;
+    gap: clamp(2.5rem, 5.5vw, 5rem);
+  }
+
+  .about-head__title {
+    margin-top: 1.15rem;
+    font-size: clamp(3rem, 7.2vw, 5.7rem);
+    font-weight: 670;
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+  }
+
+  .about-head__title em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+  }
+
+  .about-head__lede {
+    margin-top: 1.5rem;
+    max-width: 30em;
+    color: var(--muted);
+    font-size: clamp(1.02rem, 1.4vw, 1.12rem);
+    line-height: 1.95;
+  }
+
+  .about-head__actions {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  /* ID card */
+  .id-card {
+    justify-self: end;
+    width: min(100%, 372px);
+    padding: 1.05rem;
+    border-radius: 24px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    box-shadow: var(--shadow-float);
+    transform: rotate(1.6deg);
+    transition: transform 0.55s var(--ease);
+  }
+
+  .id-card:hover {
+    transform: rotate(0deg) translateY(-4px);
+  }
+
+  .id-card__top,
+  .id-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-inline: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 500;
+    letter-spacing: 0.13em;
+    color: var(--muted);
+  }
+
+  .id-card__top {
+    padding-bottom: 0.75rem;
+  }
+
+  .id-card__photo {
+    position: relative;
+    aspect-ratio: 1 / 0.82;
+    border-radius: 16px;
+    background: #d9e2d8;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .id-card__photo::before {
+    content: '';
+    position: absolute;
+    inset: 0.65rem;
+    border-radius: 11px;
+    border: 1px dashed rgba(28, 26, 23, 0.24);
+    pointer-events: none;
+  }
+
+  .id-card__sun {
+    position: absolute;
+    width: 46%;
+    aspect-ratio: 1;
+    right: -11%;
+    top: -22%;
+    border-radius: 50%;
+    background: #dc5a2d;
+  }
+
+  .id-card__avatar {
+    position: relative;
+    z-index: 2;
+    width: 48%;
+    aspect-ratio: 1;
+    padding: 0.45rem;
+    border-radius: 20px;
+    background: #f6f0e3;
+    box-shadow: 0 18px 30px -18px rgba(28, 26, 23, 0.5);
+    transform: rotate(-3deg);
+  }
+
+  .id-card__avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 14px;
+    background: #eef2ee;
+  }
+
+  .id-card__stamp {
+    position: absolute;
+    z-index: 3;
+    left: 1.1rem;
+    bottom: 1rem;
+    display: inline-grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 1px solid rgba(28, 26, 23, 0.55);
+    background: rgba(250, 247, 241, 0.86);
+    color: #1c1a17;
+    font-family: var(--font-display);
+    font-size: 0.66rem;
+    font-weight: 650;
+    letter-spacing: 0.05em;
+    line-height: 1.25;
+    text-align: center;
+    transform: rotate(-9deg);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+
+  .id-card__info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem 1rem;
+    padding: 1.05rem 0.3rem 0.95rem;
+  }
+
+  .id-card__info div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.16rem;
+    min-width: 0;
+  }
+
+  .id-card__info span {
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    letter-spacing: 0.09em;
+    color: var(--muted);
+  }
+
+  .id-card__info strong {
+    font-size: 0.82rem;
+    font-weight: 650;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .id-card__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+  }
+
+  .status-dot {
+    position: relative;
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4d9a72;
+    flex: none;
+  }
+
+  .status-dot::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1px solid #4d9a72;
+    opacity: 0;
+    animation: pulse-ring 2.4s ease-out infinite;
+  }
+
+  .status-dot--light {
+    background: #eab161;
+  }
+
+  .status-dot--light::after {
+    border-color: #eab161;
+  }
+
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(0.6);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(1.5);
+      opacity: 0;
+    }
+  }
+
+  .id-card__barcode {
+    height: 28px;
+    margin-inline: 0.3rem;
+    border-radius: 3px;
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--ink) 0 2px,
+      transparent 2px 5px,
+      var(--ink) 5px 6px,
+      transparent 6px 10px,
+      var(--ink) 10px 13px,
+      transparent 13px 15px
+    );
+    opacity: 0.5;
+  }
+
+  .id-card__foot {
+    padding-top: 0.65rem;
+    letter-spacing: 0.07em;
+  }
+
+  /* ============================== BODY ============================== */
+  .about-body {
+    padding-top: clamp(1rem, 2vw, 2rem);
+  }
+
+  .about-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    gap: clamp(2.2rem, 5vw, 5rem);
+    align-items: start;
+  }
+
+  .about-story .section-title {
+    margin-top: 0.9rem;
+  }
+
+  .about-story__lead {
+    margin-top: 1.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.18rem, 1.8vw, 1.4rem);
+    font-weight: 540;
+    line-height: 1.75;
+    color: var(--ink);
+  }
+
+  .about-story p:not(.kicker):not(.section-title):not(.about-story__lead):not(.about-story__sign) {
+    margin-top: 1.05rem;
+    max-width: 38em;
+    color: var(--muted);
+    font-size: 0.97rem;
+    line-height: 1.95;
+  }
+
+  .about-story__sign {
+    margin-top: 1.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  .quick-card {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    padding: 1.45rem;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface) 72%, transparent);
+  }
+
+  .quick-card .kicker {
+    font-size: 0.6rem;
+  }
+
+  .quick-list {
+    margin-top: 0.7rem;
+  }
+
+  .quick-list > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.72rem;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .quick-list dt {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 0.61rem;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  .quick-list dd {
+    margin: 0;
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--ink);
+    text-align: right;
+  }
+
+  .quick-list dd a {
+    color: var(--accent-deep);
+  }
+
+  .quick-list__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+  }
+
+  .quick-card__socials {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.15rem;
+  }
+
+  .quick-card__socials a {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    transition: all 0.28s var(--ease);
+  }
+
+  .quick-card__socials a:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper-soft);
+    transform: translateY(-2px);
+  }
+
+  .quick-card__note {
+    margin-top: 1.1rem;
+    padding-top: 0.95rem;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-display);
+    font-size: 0.86rem;
+    font-style: italic;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  /* ============================== PRINCIPLES ============================== */
+  .principles {
+    margin-top: clamp(4.2rem, 8vw, 6.5rem);
+  }
+
+  .principles__grid {
+    margin-top: 2rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.3rem;
+  }
+
+  .principle {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--surface) 60%, transparent);
+    transition: transform 0.4s var(--ease), border-color 0.3s ease, box-shadow 0.4s ease;
+  }
+
+  .principle:hover {
+    transform: translateY(-5px);
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+    box-shadow: var(--shadow-card);
+  }
+
+  .principle__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .principle__icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent-wash);
+    color: var(--accent);
+  }
+
+  .principle__no {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+    color: var(--faint);
+  }
+
+  .principle h3 {
+    margin-top: 1.2rem;
+    font-size: 1.3rem;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+
+  .principle p {
+    margin-top: 0.55rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.88;
+  }
+
+  /* ============================== TIMELINE + NOW ============================== */
+  .about-split {
+    margin-top: clamp(4.2rem, 8vw, 6.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: clamp(2.2rem, 5vw, 4.8rem);
+    align-items: start;
+  }
+
+  .timeline-block .section-title {
+    margin-top: 0.9rem;
+    font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+  }
+
+  .timeline {
+    margin-top: 2rem;
+    margin-left: 0.35rem;
+    padding-left: 1.65rem;
+    border-left: 1px solid var(--line);
+  }
+
+  .timeline__item {
+    position: relative;
+    padding-bottom: 1.85rem;
+  }
+
+  .timeline__item:last-child {
+    padding-bottom: 0;
+  }
+
+  .timeline__item::before {
+    content: '';
+    position: absolute;
+    left: calc(-1.65rem - 4.5px);
+    top: 0.42rem;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--paper);
+  }
+
+  .timeline__time {
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    color: var(--accent-deep);
+  }
+
+  .timeline__item h3 {
+    margin-top: 0.32rem;
+    font-size: 1.2rem;
+    font-weight: 650;
+    line-height: 1.45;
+  }
+
+  .timeline__item p {
+    margin-top: 0.35rem;
+    max-width: 36em;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.86;
+  }
+
+  .now-panel {
+    position: relative;
+    padding: clamp(1.6rem, 3vw, 2.2rem);
+    border-radius: 26px;
+    background: #1d392f;
+    color: #f6f0e3;
+    overflow: hidden;
+  }
+
+  .now-panel::after {
+    content: '';
+    position: absolute;
+    width: 210px;
+    height: 210px;
+    right: -82px;
+    bottom: -96px;
+    border-radius: 50%;
+    background: #dc5a2d;
+    opacity: 0.9;
+    pointer-events: none;
+  }
+
+  .now-panel::before {
+    content: '';
+    position: absolute;
+    width: 290px;
+    height: 290px;
+    right: -122px;
+    bottom: -136px;
+    border-radius: 50%;
+    border: 1px dashed rgba(246, 240, 227, 0.25);
+    pointer-events: none;
+  }
+
+  .now-panel > * {
+    position: relative;
+    z-index: 2;
+  }
+
+  .now-panel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .now-panel__head .kicker {
+    color: rgba(246, 240, 227, 0.66);
+    font-size: 0.62rem;
+  }
+
+  .now-panel h2 {
+    margin-top: 0.85rem;
+    font-size: clamp(1.9rem, 3.2vw, 2.45rem);
+    font-weight: 620;
+    color: #f6f0e3;
+    letter-spacing: -0.02em;
+  }
+
+  .now-panel__intro {
+    margin-top: 0.65rem;
+    max-width: 26em;
+    color: rgba(246, 240, 227, 0.68);
+    font-size: 0.88rem;
+    line-height: 1.85;
+  }
+
+  .now-list {
+    margin-top: 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+  }
+
+  .now-list li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.85rem 0.95rem;
+    border-radius: 14px;
+    border: 1px solid rgba(246, 240, 227, 0.13);
+    background: rgba(246, 240, 227, 0.07);
+    transition: background-color 0.25s ease, transform 0.3s var(--ease);
+  }
+
+  .now-list li:hover {
+    background: rgba(246, 240, 227, 0.12);
+    transform: translateY(-2px);
+  }
+
+  .now-list span {
+    font-family: var(--font-mono);
+    font-size: 0.57rem;
+    letter-spacing: 0.08em;
+    color: rgba(246, 240, 227, 0.56);
+  }
+
+  .now-list strong {
+    font-size: 0.86rem;
+    font-weight: 550;
+    line-height: 1.65;
+    color: #f6f0e3;
+  }
+
+  .now-panel__foot {
+    margin-top: 1.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.59rem;
+    letter-spacing: 0.07em;
+    color: rgba(246, 240, 227, 0.5);
+  }
+
+  /* ============================== CONTACT ============================== */
+  .about-contact {
+    margin-top: clamp(4.2rem, 8vw, 6.5rem);
+    padding-top: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.6rem 2rem;
+  }
+
+  .about-contact h2 {
+    margin-top: 0.85rem;
+    font-size: clamp(1.8rem, 3.6vw, 2.75rem);
+    font-weight: 640;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+  }
+
+  .about-contact__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.9rem 1.4rem;
+    padding-bottom: 0.35rem;
+  }
+
+  /* ============================== RESPONSIVE ============================== */
+  @media (max-width: 960px) {
+    .about-head__grid {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+
+    .id-card {
+      justify-self: center;
+    }
+
+    .about-intro {
+      grid-template-columns: 1fr;
+      gap: 2.4rem;
+    }
+
+    .quick-card {
+      position: static;
+    }
+
+    .about-split {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .principles__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .about-head__title {
+      font-size: clamp(2.7rem, 13vw, 3.7rem);
+    }
+
+    .now-list {
+      grid-template-columns: 1fr;
+    }
+
+    .id-card {
+      transform: none;
+    }
+
+    .about-contact__actions {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+</style>

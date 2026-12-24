@@ -1,0 +1,28 @@
+{
+  "name": "youyu-blog",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "有余 · 一个安静、好看的个人博客，基于 Astro 构建。",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "og": "node scripts/generate-og.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3"
+  }
+}

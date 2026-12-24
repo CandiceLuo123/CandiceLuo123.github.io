@@ -1,0 +1,573 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CoverArt from '../components/CoverArt.astro';
+import Icon from '../components/Icon.astro';
+import { PROJECTS, SITE } from '../consts';
+
+const featured = PROJECTS.filter((p) => p.featured);
+const others = PROJECTS.filter((p) => !p.featured);
+const external = (href: string) => href.startsWith('http');
+---
+
+<BaseLayout
+  title="作品"
+  description="Ranluo 的作品与实验：互动贺卡、AI 工具、开源小项目，以及你现在正在看的这个博客。"
+>
+  <section class="page-head">
+    <div class="wrap">
+      <div class="page-head__deco" aria-hidden="true"></div>
+      <p class="kicker reveal">WORKS · 作品</p>
+      <h1 class="page-head__title reveal" style="--reveal-delay:70ms">做一些，<br /><em>让自己心动</em>的东西。</h1>
+      <p class="page-head__lede reveal" style="--reveal-delay:140ms">
+        工作之外，我把很多时间花在这些小项目上：有的为了节日，有的为了解决自己的麻烦，有的只是想知道「它做出来会是什么样」。它们不一定宏大，但都认真做过。
+      </p>
+      <div class="works-summary reveal" style="--reveal-delay:200ms">
+        <span><strong>{String(PROJECTS.length).padStart(2, '0')}</strong> 个项目</span>
+        <span class="works-summary__sep"></span>
+        <span>互动网页 / AI 工具 / 开源实验</span>
+        <span class="works-summary__sep"></span>
+        <span>持续更新中</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="works">
+    <div class="wrap">
+      <div class="works-featured">
+        {
+          featured.map((project, i) => (
+            <article class="work-card reveal" style={`--reveal-delay:${i * 100}ms`}>
+              <div class="work-card__cover">
+                <CoverArt variant={project.cover} text={project.coverText} />
+                <span class="work-card__status"><i></i>{project.status}</span>
+              </div>
+              <div class="work-card__body">
+                <p class="work-card__en">{project.en} · {project.year}</p>
+                <h2 class="work-card__title">{project.title}</h2>
+                <p class="work-card__desc">{project.description}</p>
+                <div class="work-card__tags">
+                  {project.tags.map((tag) => <span class="tag">{tag}</span>)}
+                </div>
+                <div class="work-card__foot">
+                  <span class="work-card__role">{project.role}</span>
+                  <div class="work-card__links">
+                    {project.links.map((link, linkIndex) => (
+                      <a
+                        class:list={['work-link', { 'work-link--primary': linkIndex === 0 }]}
+                        href={link.href}
+                        target={external(link.href) ? '_blank' : undefined}
+                        rel={external(link.href) ? 'noopener noreferrer' : undefined}
+                      >
+                        {link.label}
+                        <Icon name={linkIndex === 0 ? 'arrow-up-right' : 'github'} size={15} />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="wrap works-more">
+      <div class="section-head reveal">
+        <div>
+          <p class="kicker">MORE EXPERIMENTS · 更多尝试</p>
+          <h2 class="section-title">一些小而具体的<em>折腾</em></h2>
+        </div>
+      </div>
+
+      <div class="work-rows">
+        {
+          others.map((project, i) => (
+            <article class="work-row reveal" style={`--reveal-delay:${i * 70}ms`}>
+              <span class="work-row__no">{project.index}</span>
+              <div class="work-row__cover">
+                <CoverArt variant={project.cover} text={project.coverText} />
+                <span class="work-row__status">{project.status}</span>
+              </div>
+              <div class="work-row__body">
+                <div class="work-row__head">
+                  <h3>{project.title}</h3>
+                  <span>{project.en} · {project.year}</span>
+                </div>
+                <p>{project.description}</p>
+                <div class="work-row__tags">
+                  {project.tags.map((tag) => <span class="tag">{tag}</span>)}
+                </div>
+              </div>
+              <div class="work-row__side">
+                <span class="work-row__role">{project.role}</span>
+                <div class="work-row__links">
+                  {project.links.map((link) => (
+                    <a
+                      class="icon-link"
+                      href={link.href}
+                      target={external(link.href) ? '_blank' : undefined}
+                      rel={external(link.href) ? 'noopener noreferrer' : undefined}
+                    >
+                      <Icon name={link.label === 'GitHub' ? 'github' : 'arrow-up-right'} size={14} />
+                      {link.label}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="works-cta reveal">
+        <div class="works-cta__copy">
+          <p class="kicker kicker--light kicker--plain">OPEN SOURCE · 开源</p>
+          <h2>更多代码和实验，<br />都放在 <em>GitHub</em> 上。</h2>
+        </div>
+        <a class="btn btn--light" href={SITE.github} target="_blank" rel="noopener noreferrer">
+          <Icon name="github" size={17} /> 来 GitHub 逛逛
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .works-summary {
+    margin-top: 1.8rem;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  .works-summary strong {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  .works-summary__sep {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .works {
+    padding-bottom: 1rem;
+  }
+
+  .works-featured {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2.2rem, 4vw, 3.2rem) clamp(1.6rem, 3vw, 2.6rem);
+  }
+
+  .work-card__cover {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    transition: box-shadow 0.45s var(--ease);
+  }
+
+  .work-card:hover .work-card__cover {
+    box-shadow: var(--shadow-float);
+  }
+
+  .work-card__cover :global(.cover-art) {
+    transition: transform 0.9s var(--ease);
+  }
+
+  .work-card:hover .work-card__cover :global(.cover-art) {
+    transform: scale(1.045);
+  }
+
+  .work-card__status,
+  .work-row__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.36rem;
+    border-radius: 99px;
+    background: rgba(250, 247, 241, 0.92);
+    color: #1c1a17;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .work-card__status {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    padding: 0.36rem 0.66rem;
+    z-index: 2;
+  }
+
+  .work-card__status i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #3f8f6b;
+    box-shadow: 0 0 0 2px rgba(63, 143, 107, 0.2);
+  }
+
+  .work-card__body {
+    padding: 1.35rem 0.15rem 0;
+  }
+
+  .work-card__en {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--accent-deep);
+  }
+
+  .work-card__title {
+    margin-top: 0.5rem;
+    font-size: clamp(1.6rem, 2.7vw, 2.15rem);
+    font-weight: 660;
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+  }
+
+  .work-card__desc {
+    margin-top: 0.65rem;
+    max-width: 36em;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.85;
+  }
+
+  .work-card__tags {
+    margin-top: 0.95rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .work-card__foot {
+    margin-top: 1.3rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.8rem 1rem;
+  }
+
+  .work-card__role {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+
+  .work-card__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .work-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.52rem 0.9rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 99px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ink);
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease,
+      transform 0.3s var(--ease);
+  }
+
+  .work-link:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper-soft);
+    transform: translateY(-2px);
+  }
+
+  .work-link--primary {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper-soft);
+  }
+
+  .work-link--primary:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff8ef;
+  }
+
+  /* Rows */
+  .works-more {
+    margin-top: clamp(4.5rem, 9vw, 7rem);
+  }
+
+  .work-rows {
+    border-top: 1px solid var(--line);
+  }
+
+  .work-row {
+    display: grid;
+    grid-template-columns: 42px 188px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(1rem, 2.4vw, 2rem);
+    padding-block: 1.65rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .work-row__no {
+    align-self: flex-start;
+    padding-top: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+  }
+
+  .work-row__cover {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+
+  .work-row__cover :global(.cover-art) {
+    transition: transform 0.8s var(--ease);
+  }
+
+  .work-row:hover .work-row__cover :global(.cover-art) {
+    transform: scale(1.06);
+  }
+
+  .work-row__status {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    padding: 0.24rem 0.5rem;
+    font-size: 0.54rem;
+    background: rgba(250, 247, 241, 0.9);
+  }
+
+  .work-row__body {
+    min-width: 0;
+  }
+
+  .work-row__head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+  }
+
+  .work-row__head h3 {
+    font-size: 1.34rem;
+    font-weight: 650;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    transition: color 0.25s ease;
+  }
+
+  .work-row:hover .work-row__head h3 {
+    color: var(--accent-deep);
+  }
+
+  .work-row__head span {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .work-row__body > p {
+    margin-top: 0.42rem;
+    max-width: 44em;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.82;
+  }
+
+  .work-row__tags {
+    margin-top: 0.7rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+  }
+
+  .work-row__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.75rem;
+  }
+
+  .work-row__role {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .work-row__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.42rem;
+  }
+
+  .icon-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.42rem 0.68rem;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    color: var(--ink-soft);
+    font-size: 0.73rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+
+  .icon-link:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper-soft);
+  }
+
+  /* CTA */
+  .works-cta {
+    position: relative;
+    margin-top: clamp(4rem, 8vw, 6.5rem);
+    padding: clamp(2rem, 4.5vw, 3.2rem);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.6rem 2rem;
+    border-radius: 26px;
+    background: #1d392f;
+    color: #f6f0e3;
+    overflow: hidden;
+  }
+
+  .works-cta::before {
+    content: '';
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    right: 16%;
+    top: -130px;
+    border-radius: 50%;
+    border: 1px dashed rgba(246, 240, 227, 0.24);
+    pointer-events: none;
+  }
+
+  .works-cta::after {
+    content: '';
+    position: absolute;
+    width: 130px;
+    height: 130px;
+    right: 7%;
+    top: -64px;
+    border-radius: 50%;
+    background: #dc5a2d;
+    opacity: 0.92;
+    pointer-events: none;
+  }
+
+  .works-cta > * {
+    position: relative;
+    z-index: 2;
+  }
+
+  .works-cta h2 {
+    margin-top: 0.8rem;
+    font-size: clamp(1.6rem, 3vw, 2.35rem);
+    font-weight: 620;
+    line-height: 1.35;
+    color: #f6f0e3;
+  }
+
+  .works-cta h2 em {
+    font-style: italic;
+    font-weight: 400;
+    color: #eab161;
+  }
+
+  @media (max-width: 980px) {
+    .work-row {
+      grid-template-columns: 34px 160px minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .work-row__side {
+      grid-column: 2 / -1;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+    }
+  }
+
+  @media (max-width: 780px) {
+    .works-featured {
+      grid-template-columns: 1fr;
+    }
+
+    .work-row {
+      grid-template-columns: 1fr;
+      gap: 0.95rem;
+      padding-block: 1.4rem;
+    }
+
+    .work-row__no {
+      display: none;
+    }
+
+    .work-row__cover {
+      aspect-ratio: 16 / 8;
+    }
+
+    .work-row__side {
+      grid-column: auto;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .works-cta {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .works-cta::after,
+    .works-cta::before {
+      display: none;
+    }
+  }
+</style>

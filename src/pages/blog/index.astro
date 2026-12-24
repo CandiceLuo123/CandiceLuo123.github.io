@@ -1,0 +1,402 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import Icon from '../../components/Icon.astro';
+import { sortPosts, getAllTags } from '../../lib/posts';
+
+const posts = sortPosts(await getCollection('blog', ({ data }) => !data.draft));
+const tags = getAllTags(posts);
+---
+
+<BaseLayout
+  title="文章"
+  description="有余的全部文章：关于设计、技术、阅读与生活。可以按标签筛选，也可以直接搜索标题和摘要。"
+>
+  <section class="page-head">
+    <div class="wrap">
+      <div class="page-head__deco" aria-hidden="true"></div>
+      <p class="kicker reveal">WRITING · 全部文章</p>
+      <h1 class="page-head__title reveal" style="--reveal-delay:70ms">写下，<em>即存在。</em></h1>
+      <p class="page-head__lede reveal" style="--reveal-delay:140ms">
+        这里存放着所有认真写下的文字：关于设计、技术、阅读，也关于普通日子里的微小光亮。可以输入关键词，也可以挑一个感兴趣的标签慢慢翻。
+      </p>
+    </div>
+  </section>
+
+  <section class="blog-index">
+    <div class="wrap">
+      <div class="blog-toolbar reveal">
+        <div class="blog-search">
+          <Icon name="search" size={17} />
+          <label class="sr-only" for="blog-search-input">搜索文章</label>
+          <input
+            id="blog-search-input"
+            type="search"
+            placeholder="搜索标题、摘要或标签…"
+            autocomplete="off"
+            spellcheck="false"
+            data-blog-search
+          />
+          <button class="blog-search__clear" type="button" data-blog-clear aria-label="清空搜索" hidden>
+            <Icon name="close" size={13} />
+          </button>
+        </div>
+
+        <div class="blog-tags" role="group" aria-label="按标签筛选">
+          <button class="filter-chip is-active" type="button" data-filter-tag="all" aria-pressed="true">
+            全部 <span>{posts.length}</span>
+          </button>
+          {
+            tags.map((tag) => (
+              <button class="filter-chip" type="button" data-filter-tag={tag.name} aria-pressed="false">
+                {tag.name} <span>{tag.count}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="blog-status reveal">
+        <p data-blog-status aria-live="polite">共 {posts.length} 篇文章</p>
+        <p class="blog-status__sort"><Icon name="asterisk" size={12} /> 按发布时间从新到旧</p>
+      </div>
+
+      <div class="blog-grid" data-blog-grid>
+        {posts.map((post, i) => <PostCard post={post} delay={(i % 2) * 70} />)}
+      </div>
+
+      <div class="blog-empty" data-blog-empty hidden>
+        <span class="blog-empty__mark" aria-hidden="true">?</span>
+        <h2>没有找到相关的文章</h2>
+        <p>换一个关键词试试，或者清除筛选，看看全部文章。</p>
+        <button class="btn btn--ghost btn--sm" type="button" data-blog-reset>
+          清除筛选 <Icon name="close" size={14} />
+        </button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .blog-index {
+    padding-bottom: clamp(1rem, 3vw, 2rem);
+  }
+
+  .blog-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem 1.2rem;
+    padding: 0.95rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--surface) 72%, transparent);
+    box-shadow: 0 1px 0 rgba(28, 26, 23, 0.03);
+  }
+
+  .blog-search {
+    position: relative;
+    flex: 1 1 240px;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    height: 44px;
+    padding: 0 0.8rem 0 0.95rem;
+    border-radius: 99px;
+    border: 1px solid var(--line);
+    background: var(--paper-soft);
+    color: var(--muted);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .blog-search:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-wash);
+    color: var(--accent);
+  }
+
+  .blog-search input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .blog-search input::placeholder {
+    color: var(--faint);
+    font-weight: 450;
+  }
+
+  .blog-search input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+  }
+
+  .blog-search__clear {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--paper-deep);
+    color: var(--muted);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .blog-search__clear[hidden] {
+    display: none;
+  }
+
+  .blog-search__clear:hover {
+    background: var(--accent);
+    color: #fff8ef;
+  }
+
+  .blog-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    flex: 2 1 420px;
+  }
+
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.44rem 0.78rem;
+    border-radius: 99px;
+    border: 1px solid transparent;
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+    font-weight: 550;
+    line-height: 1.4;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+
+  .filter-chip span {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 500;
+    color: var(--muted);
+    transition: color 0.25s ease;
+  }
+
+  .filter-chip:hover {
+    background: var(--paper-deep);
+    color: var(--ink);
+  }
+
+  .filter-chip.is-active {
+    background: var(--ink);
+    color: var(--paper-soft);
+  }
+
+  .filter-chip.is-active span {
+    color: var(--accent);
+  }
+
+  .blog-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-block: 1.5rem 1.9rem;
+    padding-inline: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  .blog-status__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .blog-status__sort :global(svg) {
+    color: var(--accent);
+  }
+
+  .blog-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2.4rem, 4.5vw, 3.6rem) clamp(1.6rem, 3vw, 2.6rem);
+  }
+
+  .blog-grid[hidden] {
+    display: none;
+  }
+
+  .blog-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: clamp(3rem, 7vw, 5rem) 1.25rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 24px;
+    background: color-mix(in srgb, var(--surface) 55%, transparent);
+  }
+
+  .blog-empty[hidden] {
+    display: none;
+  }
+
+  .blog-empty__mark {
+    width: 54px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px dashed var(--line-strong);
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    color: var(--accent);
+  }
+
+  .blog-empty h2 {
+    margin-top: 1rem;
+    font-size: clamp(1.5rem, 2.5vw, 1.9rem);
+    font-weight: 650;
+  }
+
+  .blog-empty p {
+    margin: 0.5rem 0 1.4rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  @media (max-width: 760px) {
+    .blog-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .blog-toolbar {
+      padding: 0.8rem;
+      border-radius: 18px;
+    }
+
+    .blog-status__sort {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const searchInput = document.querySelector<HTMLInputElement>('[data-blog-search]');
+  const clearBtn = document.querySelector<HTMLButtonElement>('[data-blog-clear]');
+  const grid = document.querySelector<HTMLElement>('[data-blog-grid]');
+  const statusEl = document.querySelector<HTMLElement>('[data-blog-status]');
+  const emptyEl = document.querySelector<HTMLElement>('[data-blog-empty]');
+  const resetBtn = document.querySelector<HTMLButtonElement>('[data-blog-reset]');
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-tag]'));
+
+  if (searchInput && clearBtn && grid && statusEl && emptyEl && resetBtn) {
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-post-card]'));
+    let activeTag = 'all';
+    let query = '';
+
+    const normalize = (value: string) => value.trim().toLowerCase();
+
+    const syncUrl = () => {
+      const url = new URL(window.location.href);
+      if (activeTag === 'all') url.searchParams.delete('tag');
+      else url.searchParams.set('tag', activeTag);
+      if (query.trim()) url.searchParams.set('q', query.trim());
+      else url.searchParams.delete('q');
+      window.history.replaceState(null, '', url);
+    };
+
+    const applyFilters = (updateUrl = true) => {
+      const terms = normalize(query).split(/\s+/).filter(Boolean);
+      let visible = 0;
+
+      cards.forEach((card) => {
+        const tags = (card.dataset.tags ?? '').split('|');
+        const haystack = card.dataset.search ?? '';
+        const matchTag = activeTag === 'all' || tags.includes(activeTag);
+        const matchQuery = terms.every((term) => haystack.includes(term));
+        const show = matchTag && matchQuery;
+        card.hidden = !show;
+        if (show) {
+          visible += 1;
+          card.classList.add('is-visible');
+        }
+      });
+
+      const hasFilter = activeTag !== 'all' || terms.length > 0;
+      grid.hidden = visible === 0;
+      emptyEl.hidden = visible !== 0;
+      statusEl.textContent = hasFilter
+        ? `找到 ${visible} 篇匹配文章${activeTag !== 'all' ? ` · 标签「${activeTag}」` : ''}${
+            terms.length ? ` · 关键词「${query.trim()}」` : ''
+          }`
+        : `共 ${cards.length} 篇文章`;
+
+      clearBtn.hidden = query.length === 0;
+
+      chips.forEach((chip) => {
+        const isActive = (chip.dataset.filterTag ?? 'all') === activeTag;
+        chip.classList.toggle('is-active', isActive);
+        chip.setAttribute('aria-pressed', String(isActive));
+      });
+
+      if (updateUrl) syncUrl();
+    };
+
+    const setTag = (tag: string) => {
+      const exists = tag === 'all' || chips.some((chip) => chip.dataset.filterTag === tag);
+      activeTag = exists ? tag : 'all';
+      applyFilters();
+    };
+
+    const clearAll = () => {
+      activeTag = 'all';
+      query = '';
+      searchInput.value = '';
+      applyFilters();
+    };
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => setTag(chip.dataset.filterTag ?? 'all'));
+    });
+
+    searchInput.addEventListener('input', () => {
+      query = searchInput.value;
+      applyFilters();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      query = '';
+      searchInput.value = '';
+      applyFilters();
+      searchInput.focus();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      clearAll();
+      searchInput.focus();
+    });
+
+    // Initialise from URL (?tag=设计&q=留白)
+    const params = new URLSearchParams(window.location.search);
+    const initialTag = params.get('tag');
+    const initialQuery = params.get('q');
+    if (initialTag) {
+      activeTag = chips.some((chip) => chip.dataset.filterTag === initialTag) ? initialTag : 'all';
+    }
+    if (initialQuery) {
+      query = initialQuery;
+      searchInput.value = initialQuery;
+    }
+    applyFilters(false);
+  }
+</script>

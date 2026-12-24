@@ -1,0 +1,564 @@
+---
+import { SITE, NAV, SOCIALS, NOW } from '../consts';
+import Icon from './Icon.astro';
+---
+
+<footer class="site-footer">
+  <section class="footer-cta">
+    <div class="wrap footer-cta__inner">
+      <div class="footer-cta__copy">
+        <p class="kicker kicker--light">SAY HELLO · 来信</p>
+        <h2>有想法，<br /><em>就写下来。</em></h2>
+        <p class="footer-cta__text">
+          无论是文章里的一个错别字，还是想聊聊某个共同话题，都欢迎给我写信。也可以从 RSS 开始，安静地订阅这里的每一次更新。
+        </p>
+        <div class="footer-cta__actions">
+          <a class="btn btn--light" href={`mailto:${SITE.email}`}>
+            写封信 <Icon name="arrow-up-right" size={16} />
+          </a>
+          <a class="btn btn--outline-light" href="/rss.xml">
+            订阅 RSS <Icon name="rss" size={16} />
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-cta__art" aria-hidden="true">
+        <div class="footer-sun"></div>
+        <div class="footer-ring footer-ring--one"></div>
+        <div class="footer-ring footer-ring--two"></div>
+        <svg class="footer-birds" viewBox="0 0 160 60" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M8 34c8-8 15-8 22 0 7-8 14-8 22 0"></path>
+          <path d="M70 18c6-6 11-6 16 0 5-6 10-6 16 0"></path>
+          <path d="M112 42c5-5 10-5 15 0 5-5 10-5 15 0"></path>
+        </svg>
+        <div class="footer-stamp">
+          <span>有余</span>
+          <small>SLOW &amp; STEADY</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-main-wrap">
+    <div class="wrap footer-main">
+      <div class="footer-brand">
+        <a class="footer-logo" href="/" aria-label="有余 · 回到首页">
+          <span class="footer-logo__mark" aria-hidden="true"><i></i></span>
+          <span class="footer-logo__text">有余<small>YOUYU</small></span>
+        </a>
+        <p>
+          在代码与生活之间，留一点余地。<br />
+          一间属于自己的小屋子，慢慢写，慢慢住。
+        </p>
+        <div class="footer-socials">
+          {
+            SOCIALS.map((s) => (
+              <a
+                href={s.href}
+                aria-label={s.label}
+                title={s.label}
+                target={s.href.startsWith('http') ? '_blank' : undefined}
+                rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+              >
+                <Icon name={s.icon as 'github' | 'mail' | 'rss'} size={17} />
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h3>探索</h3>
+          <ul>
+            {NAV.map((item) => <li><a class="link-underline" href={item.href}>{item.label}</a></li>)}
+            <li><a class="link-underline" href="/rss.xml">RSS 订阅</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>找到我</h3>
+          <ul>
+            <li><a class="link-underline" href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
+            <li><a class="link-underline" href={`mailto:${SITE.email}`}>写邮件</a></li>
+            <li><a class="link-underline" href="/blog/">全部文章</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col footer-col--now">
+          <h3>此刻</h3>
+          <ul>
+            {NOW.slice(0, 3).map((item) => (
+              <li><span>{item.label}</span>{item.value}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap footer-wordmark" aria-hidden="true">
+      <span class="wordmark-cn">有余</span>
+      <span class="wordmark-dot"></span>
+      <span class="wordmark-side">YOUYU<br />EST. {SITE.since}<br />KEEP GROWING</span>
+    </div>
+
+    <div class="wrap footer-bottom">
+      <p>© {SITE.since} 有余 · 由 {SITE.author} 设计与书写</p>
+      <p class="footer-bottom__meta">
+        <span>Built with Astro</span>
+        <span class="footer-bottom__dot"></span>
+        <span>Stay curious</span>
+        <a href="#top" class="to-top">回到顶部 <Icon name="arrow-up" size={13} /></a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--section-gap);
+  }
+
+  /* ---------- CTA ---------- */
+  .footer-cta {
+    position: relative;
+    background: #1d392f;
+    color: #f6f0e3;
+    border-radius: 34px 34px 0 0;
+    overflow: hidden;
+  }
+
+  .footer-cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(246, 240, 227, 0.12) 1px, transparent 1px);
+    background-size: 26px 26px;
+    -webkit-mask-image: linear-gradient(100deg, transparent 20%, #000 100%);
+    mask-image: linear-gradient(100deg, transparent 20%, #000 100%);
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .footer-cta__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    align-items: center;
+    gap: 2rem;
+    padding-block: clamp(3.5rem, 7vw, 6rem);
+  }
+
+  .footer-cta__copy {
+    position: relative;
+    z-index: 2;
+  }
+
+  .footer-cta h2 {
+    margin-top: 1.2rem;
+    font-size: clamp(2.7rem, 6.2vw, 5rem);
+    font-weight: 650;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: #f6f0e3;
+  }
+
+  .footer-cta h2 em {
+    font-style: italic;
+    font-weight: 380;
+    color: #eab161;
+  }
+
+  .footer-cta__text {
+    margin-top: 1.4rem;
+    max-width: 34em;
+    color: rgba(246, 240, 227, 0.72);
+    font-size: 0.98rem;
+    line-height: 1.9;
+  }
+
+  .footer-cta__actions {
+    margin-top: 1.9rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .btn--outline-light {
+    background: transparent;
+    border-color: rgba(246, 240, 227, 0.34);
+    color: #f6f0e3;
+  }
+
+  .btn--outline-light:hover {
+    background: rgba(246, 240, 227, 0.12);
+    border-color: #f6f0e3;
+    color: #f6f0e3;
+    box-shadow: none;
+  }
+
+  .footer-cta__art {
+    position: relative;
+    align-self: stretch;
+    min-height: 300px;
+    display: grid;
+    place-items: center;
+  }
+
+  .footer-sun {
+    width: clamp(190px, 22vw, 290px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(150deg, #f1b15b 0%, #dc5a2d 70%);
+    box-shadow: 0 0 0 1px rgba(246, 240, 227, 0.14), 0 30px 70px -24px rgba(0, 0, 0, 0.55);
+    animation: sun-float 7s ease-in-out infinite;
+  }
+
+  .footer-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(246, 240, 227, 0.2);
+    pointer-events: none;
+  }
+
+  .footer-ring--one {
+    width: clamp(270px, 31vw, 400px);
+    aspect-ratio: 1;
+    border-style: dashed;
+    animation: spin 46s linear infinite;
+  }
+
+  .footer-ring--two {
+    width: clamp(350px, 40vw, 510px);
+    aspect-ratio: 1;
+    border-color: rgba(246, 240, 227, 0.1);
+  }
+
+  .footer-birds {
+    position: absolute;
+    top: 4%;
+    right: 14%;
+    width: 140px;
+    color: #f6f0e3;
+    opacity: 0.75;
+  }
+
+  .footer-stamp {
+    position: absolute;
+    left: 4%;
+    bottom: 12%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1rem;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    border: 1px solid rgba(246, 240, 227, 0.55);
+    background: #1d392f;
+    color: #f6f0e3;
+    transform: rotate(-10deg);
+    box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.5);
+  }
+
+  .footer-stamp span {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.45rem;
+    line-height: 1.1;
+  }
+
+  .footer-stamp small {
+    font-family: var(--font-mono);
+    font-size: 0.48rem;
+    letter-spacing: 0.14em;
+    opacity: 0.72;
+  }
+
+  @keyframes sun-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-12px);
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* ---------- Main footer ---------- */
+  .footer-main-wrap {
+    background: var(--paper);
+    padding-top: clamp(3rem, 6vw, 4.8rem);
+  }
+
+  .footer-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .footer-logo__mark {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #1c1a17;
+    overflow: hidden;
+    display: block;
+  }
+
+  .footer-logo__mark i {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    top: 6px;
+    right: 7px;
+    border-radius: 50%;
+    background: #dc5a2d;
+  }
+
+  .footer-logo__mark::after {
+    content: '';
+    position: absolute;
+    left: -4px;
+    right: -4px;
+    bottom: -9px;
+    height: 23px;
+    background: #f6f0e3;
+    border-radius: 50% 50% 0 0;
+    transform: rotate(-8deg);
+  }
+
+  .footer-logo__text {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .footer-logo__text small {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+  }
+
+  .footer-brand > p {
+    margin-top: 1.1rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.9;
+  }
+
+  .footer-socials {
+    margin-top: 1.4rem;
+    display: flex;
+    gap: 0.55rem;
+  }
+
+  .footer-socials a {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    transition: all 0.28s var(--ease);
+  }
+
+  .footer-socials a:hover {
+    color: var(--paper-soft);
+    background: var(--ink);
+    border-color: var(--ink);
+    transform: translateY(-2px);
+  }
+
+  .footer-cols {
+    display: grid;
+    grid-template-columns: 0.75fr 0.85fr 1.4fr;
+    gap: 1.6rem;
+  }
+
+  .footer-col h3 {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .footer-col ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.62rem;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  .footer-col a {
+    color: var(--ink-soft);
+    transition: color 0.25s ease;
+  }
+
+  .footer-col a:hover {
+    color: var(--accent);
+  }
+
+  .footer-col--now li {
+    display: flex;
+    gap: 0.75rem;
+    font-size: 0.84rem;
+    line-height: 1.65;
+  }
+
+  .footer-col--now li span {
+    flex: none;
+    min-width: 3.8em;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    padding-top: 0.12rem;
+  }
+
+  /* ---------- Giant wordmark ---------- */
+  .footer-wordmark {
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(0.8rem, 2vw, 1.8rem);
+    padding-top: 0.5rem;
+    padding-bottom: 0.4rem;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .wordmark-cn {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(6.5rem, 22vw, 19rem);
+    line-height: 0.82;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .wordmark-dot {
+    flex: none;
+    width: clamp(1.3rem, 3.2vw, 2.8rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-bottom: clamp(0.8rem, 2.4vw, 2.2rem);
+  }
+
+  .wordmark-side {
+    margin-left: auto;
+    padding-bottom: clamp(1rem, 2.8vw, 2.6rem);
+    font-family: var(--font-mono);
+    font-size: clamp(0.56rem, 0.8vw, 0.7rem);
+    line-height: 1.9;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-block: 1.3rem 1.7rem;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .footer-bottom__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .footer-bottom__dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--faint);
+  }
+
+  .to-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-left: 0.5rem;
+    color: var(--ink-soft);
+    transition: color 0.25s ease;
+  }
+
+  .to-top:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 900px) {
+    .footer-cta__inner {
+      grid-template-columns: 1fr;
+    }
+    .footer-cta__art {
+      display: none;
+    }
+    .footer-main {
+      grid-template-columns: 1fr;
+      gap: 2.4rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .footer-cta {
+      border-radius: 24px 24px 0 0;
+    }
+    .footer-cols {
+      grid-template-columns: 1fr 1fr;
+      gap: 1.8rem 1.2rem;
+    }
+    .footer-col--now {
+      grid-column: 1 / -1;
+    }
+    .wordmark-side {
+      display: none;
+    }
+    .wordmark-dot {
+      margin-left: auto;
+    }
+    .footer-bottom {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+  }
+</style>
