@@ -18,6 +18,7 @@ export const NAV = [
   { href: '/', label: '首页', en: 'Home' },
   { href: '/blog/', label: '文章', en: 'Writing' },
   { href: '/projects/', label: '作品', en: 'Works' },
+  { href: '/guestbook/', label: '留言', en: 'Guestbook' },
   { href: '/about/', label: '关于', en: 'About' },
 ];
 
@@ -34,6 +35,17 @@ export const SOCIALS = [
   { label: 'RSS', href: '/rss.xml', icon: 'rss' },
 ];
 
+// 留言簿与文章评论都存储在公开仓库的 GitHub Issues 中，无需额外后端或 App。
+export const COMMENTS = {
+  owner: 'CandiceLuo123',
+  repo: 'CandiceLuo123.github.io',
+  guestbookPrefix: '[留言]',
+  threadPrefix: '[评论]',
+  guestbookMarker: '<!-- youyu:guestbook -->',
+  maxGuestbookLength: 300,
+  maxGuestbookName: 20,
+} as const;
+
 export type CoverVariant =
   | 'sunrise'
   | 'arch'
@@ -42,7 +54,10 @@ export type CoverVariant =
   | 'orbit'
   | 'window'
   | 'moon'
-  | 'stack';
+  | 'stack'
+  | 'valley'
+  | 'bubbles'
+  | 'gallop';
 
 export interface Project {
   index: string;
@@ -52,7 +67,7 @@ export interface Project {
   year: string;
   role: string;
   tags: string[];
-  status: '已上线' | '持续更新' | '实验中';
+  status: '已上线' | '持续更新' | '已开源' | '本地可运行' | '实验中';
   cover: CoverVariant;
   coverText: string;
   accent: string;
@@ -63,6 +78,38 @@ export interface Project {
 export const PROJECTS: Project[] = [
   {
     index: '01',
+    title: '灵渊纪 · 东方幻想 5V5',
+    en: 'LINGYUAN CHRONICLE',
+    description:
+      '一个原创东方幻想题材的 5V5 MOBA 手游 Web 原型：六位原创英雄、三路兵线与野区、AI 队友和对手，从登录、选角到开团、结算都能真正玩起来。',
+    year: '2026',
+    role: '策划 / 设计 / 开发',
+    tags: ['游戏原型', 'Canvas', '5V5 MOBA'],
+    status: '已上线',
+    cover: 'valley',
+    coverText: '渊',
+    accent: '#1F4A40',
+    links: [{ label: '在线试玩', href: '/works/lingyuanji/' }],
+    featured: true,
+  },
+  {
+    index: '02',
+    title: '小铺智答 · 电商客服 Agent',
+    en: 'SMARTSHOP AGENT',
+    description:
+      '智谱 GLM 驱动的多专家电商客服平台：意图路由、七位专家客服与三层记忆协同，配齐商家后台、熔断降级、缓存防护与端到端评测。',
+    year: '2026',
+    role: '后端 / Agent / 全栈',
+    tags: ['多 Agent', 'RAG', '智谱 GLM'],
+    status: '已开源',
+    cover: 'bubbles',
+    coverText: '答',
+    accent: '#D9572B',
+    links: [{ label: 'GitHub', href: 'https://github.com/CandiceLuo123/SmartShop' }],
+    featured: true,
+  },
+  {
+    index: '03',
     title: '冬至 · 今夜最长',
     en: 'DONGZHI',
     description:
@@ -81,7 +128,7 @@ export const PROJECTS: Project[] = [
     featured: true,
   },
   {
-    index: '02',
+    index: '04',
     title: '雪落平安夜',
     en: 'MERRY CHRISTMAS',
     description:
@@ -100,7 +147,40 @@ export const PROJECTS: Project[] = [
     featured: true,
   },
   {
-    index: '03',
+    index: '05',
+    title: '人才简历综合优选系统',
+    en: 'TALENT EVALUATION',
+    description:
+      '把一堆简历变成一份可解释的排名：AHP 主观权重、CRITIC 客观权重与 TOPSIS 结合，覆盖 10 项指标，支持分行业分析与雷达图报告。',
+    year: '2026',
+    role: '全栈 / 评价模型',
+    tags: ['FastAPI', 'Vue 3', 'AHP + CRITIC + TOPSIS'],
+    status: '本地可运行',
+    cover: 'arch',
+    coverText: '衡',
+    accent: '#234338',
+    links: [],
+  },
+  {
+    index: '06',
+    title: '草原上奔跑的斑马',
+    en: 'GALLOPING ZEBRA',
+    description:
+      '一匹斑马在草原上奔跑，旁边的鹈鹕骑着自行车——纯 SVG 加 SMIL 手绘动画，没有一行 JavaScript，也没有一行 CSS。',
+    year: '2026',
+    role: '创意 / SVG 动画',
+    tags: ['纯 SVG', 'SMIL 动画', '零 JS'],
+    status: '已上线',
+    cover: 'gallop',
+    coverText: '驰',
+    accent: '#C58B3B',
+    links: [
+      { label: '在线观看', href: '/works/zebra/' },
+      { label: 'GitHub', href: 'https://github.com/CandiceLuo123/zebra-running' },
+    ],
+  },
+  {
+    index: '07',
     title: 'Jev · 聊天决策助手',
     en: 'JEV CHAT JARVIS',
     description:
@@ -118,7 +198,7 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    index: '04',
+    index: '08',
     title: 'DSH 桌面宠物',
     en: 'DSH PET',
     description:
@@ -136,7 +216,7 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    index: '05',
+    index: '09',
     title: '数学建模技能',
     en: 'MATH MODELING SKILL',
     description:
@@ -154,7 +234,22 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    index: '06',
+    index: '10',
+    title: '机器学习项目集',
+    en: 'MACHINE LEARNING PROJECTS',
+    description:
+      '三套从数据清洗到模型评估的完整练习：电信客户流失、葡萄酒质量分类与二手车价格预测，覆盖不平衡分类、特征选择与 Stacking 集成。',
+    year: '2026',
+    role: '数据分析 / 建模',
+    tags: ['Python', 'Scikit-learn', 'Stacking'],
+    status: '已开源',
+    cover: 'waves',
+    coverText: '数',
+    accent: '#1E3D4E',
+    links: [{ label: 'GitHub', href: 'https://github.com/CandiceLuo123/ML_Project' }],
+  },
+  {
+    index: '11',
     title: '有余 · 个人博客',
     en: 'YOUYU BLOG',
     description:

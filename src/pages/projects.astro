@@ -6,12 +6,17 @@ import { PROJECTS, SITE } from '../consts';
 
 const featured = PROJECTS.filter((p) => p.featured);
 const others = PROJECTS.filter((p) => !p.featured);
-const external = (href: string) => href.startsWith('http');
+const opensInNewTab = (href: string) => href.startsWith('http') || href.startsWith('/works/');
+const linkIcon = (link: { label: string; href: string }) => {
+  if (link.label === 'GitHub') return 'github' as const;
+  if (link.label.startsWith('在线')) return 'play' as const;
+  return opensInNewTab(link.href) ? ('arrow-up-right' as const) : ('arrow-right' as const);
+};
 ---
 
 <BaseLayout
   title="作品"
-  description="Ranluo 的作品与实验：互动贺卡、AI 工具、开源小项目，以及你现在正在看的这个博客。"
+  description="Ranluo 的作品与实验：原创游戏原型、AI 应用、互动贺卡、开源项目，以及你现在正在看的这个博客。"
 >
   <section class="page-head">
     <div class="wrap">
@@ -19,12 +24,12 @@ const external = (href: string) => href.startsWith('http');
       <p class="kicker reveal">WORKS · 作品</p>
       <h1 class="page-head__title reveal" style="--reveal-delay:70ms">做一些，<br /><em>让自己心动</em>的东西。</h1>
       <p class="page-head__lede reveal" style="--reveal-delay:140ms">
-        工作之外，我把很多时间花在这些小项目上：有的为了节日，有的为了解决自己的麻烦，有的只是想知道「它做出来会是什么样」。它们不一定宏大，但都认真做过。
+        工作之外，我把很多时间花在这些项目上：有的为了节日，有的想做出一个能玩的世界，有的想弄明白一套方法怎样落地。它们不一定宏大，但都认真做过。
       </p>
       <div class="works-summary reveal" style="--reveal-delay:200ms">
         <span><strong>{String(PROJECTS.length).padStart(2, '0')}</strong> 个项目</span>
         <span class="works-summary__sep"></span>
-        <span>互动网页 / AI 工具 / 开源实验</span>
+        <span>互动网页 / 游戏原型 / AI 应用 / 开源实验</span>
         <span class="works-summary__sep"></span>
         <span>持续更新中</span>
       </div>
@@ -39,7 +44,7 @@ const external = (href: string) => href.startsWith('http');
             <article class="work-card reveal" style={`--reveal-delay:${i * 100}ms`}>
               <div class="work-card__cover">
                 <CoverArt variant={project.cover} text={project.coverText} />
-                <span class="work-card__status"><i></i>{project.status}</span>
+                <span class="work-card__status" data-status={project.status}><i></i>{project.status}</span>
               </div>
               <div class="work-card__body">
                 <p class="work-card__en">{project.en} · {project.year}</p>
@@ -55,11 +60,11 @@ const external = (href: string) => href.startsWith('http');
                       <a
                         class:list={['work-link', { 'work-link--primary': linkIndex === 0 }]}
                         href={link.href}
-                        target={external(link.href) ? '_blank' : undefined}
-                        rel={external(link.href) ? 'noopener noreferrer' : undefined}
+                        target={opensInNewTab(link.href) ? '_blank' : undefined}
+                        rel={opensInNewTab(link.href) ? 'noopener noreferrer' : undefined}
                       >
                         {link.label}
-                        <Icon name={linkIndex === 0 ? 'arrow-up-right' : 'github'} size={15} />
+                        <Icon name={linkIcon(link)} size={15} />
                       </a>
                     ))}
                   </div>
@@ -86,7 +91,7 @@ const external = (href: string) => href.startsWith('http');
               <span class="work-row__no">{project.index}</span>
               <div class="work-row__cover">
                 <CoverArt variant={project.cover} text={project.coverText} />
-                <span class="work-row__status">{project.status}</span>
+                <span class="work-row__status" data-status={project.status}>{project.status}</span>
               </div>
               <div class="work-row__body">
                 <div class="work-row__head">
@@ -101,17 +106,23 @@ const external = (href: string) => href.startsWith('http');
               <div class="work-row__side">
                 <span class="work-row__role">{project.role}</span>
                 <div class="work-row__links">
-                  {project.links.map((link) => (
-                    <a
-                      class="icon-link"
-                      href={link.href}
-                      target={external(link.href) ? '_blank' : undefined}
-                      rel={external(link.href) ? 'noopener noreferrer' : undefined}
-                    >
-                      <Icon name={link.label === 'GitHub' ? 'github' : 'arrow-up-right'} size={14} />
-                      {link.label}
-                    </a>
-                  ))}
+                  {
+                    project.links.length > 0 ? (
+                      project.links.map((link) => (
+                        <a
+                          class="icon-link"
+                          href={link.href}
+                          target={opensInNewTab(link.href) ? '_blank' : undefined}
+                          rel={opensInNewTab(link.href) ? 'noopener noreferrer' : undefined}
+                        >
+                          <Icon name={linkIcon(link)} size={14} />
+                          {link.label}
+                        </a>
+                      ))
+                    ) : (
+                      <span class="work-row__offline">本地项目 · 未公开部署</span>
+                    )
+                  }
                 </div>
               </div>
             </article>
@@ -223,6 +234,16 @@ const external = (href: string) => href.startsWith('http');
     border-radius: 50%;
     background: #3f8f6b;
     box-shadow: 0 0 0 2px rgba(63, 143, 107, 0.2);
+  }
+
+  .work-card__status[data-status='已开源'] i {
+    background: #3f6f9b;
+    box-shadow: 0 0 0 2px rgba(63, 111, 155, 0.2);
+  }
+
+  .work-card__status[data-status='本地可运行'] i {
+    background: #d18a2e;
+    box-shadow: 0 0 0 2px rgba(209, 138, 46, 0.22);
   }
 
   .work-card__body {
@@ -457,6 +478,20 @@ const external = (href: string) => href.startsWith('http');
     background: var(--ink);
     border-color: var(--ink);
     color: var(--paper-soft);
+  }
+
+  .work-row__offline {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.42rem 0.68rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 99px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.03em;
+    line-height: 1.4;
+    white-space: nowrap;
   }
 
   /* CTA */

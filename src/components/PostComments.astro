@@ -1,0 +1,330 @@
+---
+import Icon from './Icon.astro';
+import { COMMENTS, SITE } from '../consts';
+import { newIssueWebUrl, threadTitle } from '../scripts/comments';
+import '../styles/comments.css';
+
+interface Props {
+  slug: string;
+  title: string;
+}
+
+const { slug, title } = Astro.props;
+const repoUrl = `https://github.com/${COMMENTS.owner}/${COMMENTS.repo}`;
+const issuesUrl = `${repoUrl}/issues`;
+const threadUrl = new URL(`/blog/${slug}/`, Astro.site ?? SITE.url).href;
+const body = [
+  `请在这里写下你对《${title}》的想法。`,
+  '',
+  `文章链接：${threadUrl}`,
+  '',
+  '<!-- 你的评论会显示在博客文章下方，请友善表达。 -->',
+].join('\n');
+const newThreadHref = newIssueWebUrl(threadTitle(slug), body);
+---
+
+<section
+  class="post-comments"
+  id="comments"
+  aria-labelledby="comments-title"
+  data-post-comments
+  data-slug={slug}
+  data-issues-url={issuesUrl}
+>
+  <header class="pc-head">
+    <div>
+      <p class="kicker">COMMENTS · 评论</p>
+      <h2 id="comments-title">说点什么，<em>留在这里</em></h2>
+    </div>
+    <div class="pc-head__actions">
+      <span class="pc-count" data-pc-count>正在读取…</span>
+      <button class="pc-refresh" type="button" data-pc-refresh aria-label="刷新评论">
+        <Icon name="refresh" size={14} /><span>刷新</span>
+      </button>
+      <a
+        class="btn btn--sm pc-write"
+        href={newThreadHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-pc-write
+      >
+        <Icon name="pen" size={15} /> 写评论
+      </a>
+    </div>
+  </header>
+
+  <p class="pc-status" role="status" aria-live="polite" data-pc-status></p>
+
+  <div class="pc-loading" data-pc-loading aria-hidden="true">
+    {
+      [62, 48, 70].map((width) => (
+        <div class="pc-skeleton">
+          <span class="pc-skeleton__avatar" />
+          <div class="pc-skeleton__lines">
+            <i class="pc-skeleton__line" style={`width:${width * 0.42}%`} />
+            <i class="pc-skeleton__line" style={`width:${width}%`} />
+            <i class="pc-skeleton__line" style={`width:${width * 0.7}%`} />
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="pc-empty" data-pc-empty hidden>
+    <div class="pc-state__icon" aria-hidden="true"><Icon name="message" size={22} /></div>
+    <h3 data-pc-empty-title>还没有评论</h3>
+    <p data-pc-empty-text>如果这篇文章让你想起了什么，欢迎在 GitHub 上留下第一条评论。</p>
+    <div class="pc-empty__actions">
+      <a
+        class="btn btn--sm"
+        href={newThreadHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-pc-empty-link
+      >
+        <Icon name="pen" size={15} /> <span data-pc-empty-link-label>写下第一条评论</span>
+      </a>
+      <a class="link-arrow" href={newThreadHref} target="_blank" rel="noopener noreferrer">
+        在 GitHub 查看讨论串 <Icon name="arrow-up-right" size={14} />
+      </a>
+    </div>
+  </div>
+
+  <div class="pc-error" data-pc-error hidden>
+    <div class="pc-state__icon" aria-hidden="true"><Icon name="message" size={22} /></div>
+    <h3>评论暂时没有加载出来</h3>
+    <p data-pc-error-text>可能是网络波动，或者 GitHub API 正在休息。</p>
+    <div class="pc-error__actions">
+      <button class="btn btn--sm" type="button" data-pc-retry><Icon name="refresh" size={14} /> 再试一次</button>
+      <a class="link-arrow" href={issuesUrl} target="_blank" rel="noopener noreferrer">
+        直接去 GitHub 看 <Icon name="arrow-up-right" size={14} />
+      </a>
+    </div>
+  </div>
+
+  <ol class="pc-list" data-pc-list hidden></ol>
+
+  <div class="pc-foot" data-pc-foot hidden>
+    <p>
+      <Icon name="github" size={14} />
+      <span>
+        评论由 GitHub Issues 托管，同步保存在
+        <a href={`${repoUrl}/issues`} target="_blank" rel="noopener noreferrer">{COMMENTS.owner}/{COMMENTS.repo}</a>
+        。点击「写评论」会跳转到对应讨论串，用 GitHub 账号发布即可。
+      </span>
+    </p>
+    <span class="pc-count" data-pc-thread-link></span>
+  </div>
+</section>
+
+<script>
+  import { COMMENTS } from '../consts';
+  import {
+    createAvatar,
+    createEl,
+    errorMessage,
+    fetchIssueComments,
+    fetchOpenIssues,
+    findThreadIssue,
+    formatFullDate,
+    formatTimeAgo,
+    issueWebUrl,
+    truncateText,
+    type RepoComment,
+  } from '../scripts/comments';
+
+  const root = document.querySelector<HTMLElement>('[data-post-comments]');
+
+  if (root) {
+    const slug = root.dataset.slug ?? '';
+    const statusEl = root.querySelector<HTMLElement>('[data-pc-status]');
+    const countEl = root.querySelector<HTMLElement>('[data-pc-count]');
+    const refreshBtn = root.querySelector<HTMLButtonElement>('[data-pc-refresh]');
+    const retryBtn = root.querySelector<HTMLButtonElement>('[data-pc-retry]');
+    const writeLink = root.querySelector<HTMLAnchorElement>('[data-pc-write]');
+    const loadingEl = root.querySelector<HTMLElement>('[data-pc-loading]');
+    const emptyEl = root.querySelector<HTMLElement>('[data-pc-empty]');
+    const emptyTitle = root.querySelector<HTMLElement>('[data-pc-empty-title]');
+    const emptyText = root.querySelector<HTMLElement>('[data-pc-empty-text]');
+    const emptyLink = root.querySelector<HTMLAnchorElement>('[data-pc-empty-link]');
+    const emptyLinkLabel = root.querySelector<HTMLElement>('[data-pc-empty-link-label]');
+    const errorEl = root.querySelector<HTMLElement>('[data-pc-error]');
+    const errorText = root.querySelector<HTMLElement>('[data-pc-error-text]');
+    const listEl = root.querySelector<HTMLElement>('[data-pc-list]');
+    const footEl = root.querySelector<HTMLElement>('[data-pc-foot]');
+    const threadLink = root.querySelector<HTMLElement>('[data-pc-thread-link]');
+
+    if (
+      slug &&
+      statusEl &&
+      countEl &&
+      refreshBtn &&
+      writeLink &&
+      loadingEl &&
+      emptyEl &&
+      emptyTitle &&
+      emptyText &&
+      emptyLink &&
+      emptyLinkLabel &&
+      errorEl &&
+      errorText &&
+      listEl &&
+      footEl
+    ) {
+      const newThreadHref = writeLink.href;
+      let loading = false;
+      let hasLoaded = false;
+
+      const setStatus = (message: string, tone: 'idle' | 'success' | 'error' = 'idle') => {
+        statusEl.textContent = message;
+        statusEl.classList.toggle('is-success', tone === 'success');
+        statusEl.classList.toggle('is-error', tone === 'error');
+      };
+
+      const setBusy = (busy: boolean) => {
+        refreshBtn.disabled = busy;
+        refreshBtn.classList.toggle('is-loading', busy);
+        if (retryBtn) retryBtn.disabled = busy;
+      };
+
+      const renderComment = (comment: RepoComment): HTMLLIElement => {
+        const li = createEl('li', 'pc-item');
+        const login = comment.user?.login ?? '';
+
+        li.append(createAvatar(comment.user, 36));
+
+        const main = createEl('div', 'pc-item__main');
+        const head = createEl('header', 'pc-item__head');
+        head.append(createEl('strong', '', login || 'GitHub 用户'));
+        if (login.toLowerCase() === COMMENTS.owner.toLowerCase()) {
+          head.append(createEl('span', 'pc-item__badge', '博主'));
+        }
+        const time = createEl('time', '', formatTimeAgo(comment.created_at));
+        time.dateTime = comment.created_at;
+        time.title = formatFullDate(comment.created_at);
+        head.append(time);
+
+        const text = createEl('p', 'pc-item__text', truncateText(comment.body || '（空评论）', 2400));
+
+        const foot = createEl('footer', 'pc-item__foot');
+        const link = createEl('a', 'pc-item__link');
+        link.href = comment.html_url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.append(document.createTextNode('在 GitHub 回复 '));
+        const arrow = createEl('span', '', '↗');
+        arrow.setAttribute('aria-hidden', 'true');
+        link.append(arrow);
+        foot.append(link);
+
+        main.append(head, text, foot);
+        li.append(main);
+        return li;
+      };
+
+      const showThreadLink = (issueNumber: number) => {
+        footEl.hidden = false;
+        if (threadLink) {
+          threadLink.replaceChildren();
+          const link = createEl('a', 'link-arrow');
+          link.href = issueWebUrl(issueNumber);
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.append(document.createTextNode('查看讨论串 '));
+          const arrow = createEl('span', '', '↗');
+          arrow.setAttribute('aria-hidden', 'true');
+          link.append(arrow);
+          threadLink.append(link);
+        }
+      };
+
+      const load = async (force = false) => {
+        if (loading) return;
+        loading = true;
+        setBusy(true);
+        if (!hasLoaded) {
+          loadingEl.hidden = false;
+          listEl.hidden = true;
+          errorEl.hidden = true;
+          emptyEl.hidden = true;
+          countEl.textContent = '正在读取…';
+        } else {
+          setStatus('正在刷新评论…');
+        }
+
+        try {
+          const issues = await fetchOpenIssues(force);
+          const thread = findThreadIssue(issues, slug);
+
+          if (!thread) {
+            // The thread issue hasn't been created yet. Guide the reader to open it.
+            writeLink.href = newThreadHref;
+            emptyLink.href = newThreadHref;
+            emptyLinkLabel.textContent = '去 GitHub 发起第一条评论';
+
+            loadingEl.hidden = true;
+            listEl.hidden = true;
+            errorEl.hidden = true;
+            footEl.hidden = true;
+            emptyEl.hidden = false;
+            emptyTitle.textContent = '评论区还没有开张';
+            emptyText.textContent = '这篇笔记的讨论串还没建好。点下面的按钮，用 GitHub 账号写下第一条评论吧。';
+            countEl.textContent = '0 条评论';
+            setStatus('');
+            hasLoaded = true;
+            return;
+          }
+
+          writeLink.href = issueWebUrl(thread.number);
+          emptyLink.href = issueWebUrl(thread.number);
+          emptyLinkLabel.textContent = '写下第一条评论';
+          showThreadLink(thread.number);
+
+          const comments = await fetchIssueComments(thread.number);
+          const fragment = document.createDocumentFragment();
+          for (const comment of comments) fragment.append(renderComment(comment));
+          listEl.replaceChildren(fragment);
+
+          loadingEl.hidden = true;
+          errorEl.hidden = true;
+          const isEmpty = comments.length === 0;
+          emptyEl.hidden = !isEmpty;
+          listEl.hidden = isEmpty;
+          if (isEmpty) {
+            emptyTitle.textContent = '还没有评论';
+            emptyText.textContent = '如果这篇文章让你想起了什么，欢迎在 GitHub 上留下第一条评论。';
+          }
+          countEl.textContent = isEmpty ? '0 条评论' : `共 ${comments.length} 条评论`;
+          const wasLoaded = hasLoaded;
+          hasLoaded = true;
+          setStatus(wasLoaded ? '评论已是最新。' : '', wasLoaded ? 'success' : 'idle');
+        } catch (error) {
+          const message = errorMessage(error);
+          if (hasLoaded) {
+            setStatus(`刷新失败：${message}`, 'error');
+          } else {
+            loadingEl.hidden = true;
+            listEl.hidden = true;
+            emptyEl.hidden = true;
+            errorEl.hidden = false;
+            errorText.textContent = message;
+            countEl.textContent = '暂时无法读取';
+            setStatus('');
+          }
+        } finally {
+          loading = false;
+          setBusy(false);
+        }
+      };
+
+      refreshBtn.addEventListener('click', () => {
+        void load(true);
+      });
+      retryBtn?.addEventListener('click', () => {
+        void load(true);
+      });
+
+      void load();
+    }
+  }
+</script>

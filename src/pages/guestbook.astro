@@ -1,0 +1,589 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { COMMENTS } from '../consts';
+import '../styles/comments.css';
+
+const repoUrl = `https://github.com/${COMMENTS.owner}/${COMMENTS.repo}`;
+const issuesUrl = `${repoUrl}/issues`;
+const newIssueUrl = `${issuesUrl}/new`;
+---
+
+<BaseLayout
+  title="留言簿"
+  description="路过有余的话，留一句再走。留言簿由 GitHub Issues 托管，公开、克制、没有广告。"
+>
+  <section class="page-head gb-page-head">
+    <div class="wrap">
+      <div class="page-head__deco" aria-hidden="true"></div>
+      <p class="kicker reveal">GUESTBOOK · 留言簿</p>
+      <h1 class="page-head__title reveal" style="--reveal-delay:70ms">路过的话，<br /><em>留一句再走。</em></h1>
+      <p class="page-head__lede reveal" style="--reveal-delay:140ms">
+        这里没有广告，也不用注册新账号。写下一张留言卡，用 GitHub 账号确认发布，它就会贴到留言墙上——给博主，也给偶然路过的每个人。
+      </p>
+      <div class="gb-meta reveal" style="--reveal-delay:200ms">
+        <span><i class="gb-meta__dot" aria-hidden="true"></i> GitHub Issues 托管</span>
+        <span>公开可见 · 可在 GitHub 随时编辑或删除</span>
+        <a href={issuesUrl} target="_blank" rel="noopener noreferrer">
+          去 GitHub 看原帖 <Icon name="arrow-up-right" size={13} />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="gb-body" aria-label="留言簿">
+    <div class="wrap gb-layout">
+      <aside class="gb-compose-col">
+        <form class="gb-card" data-gb-form novalidate>
+          <span class="gb-postmark" aria-hidden="true"></span>
+          <span class="gb-stamp" aria-hidden="true"><span>留</span><small>YOUYU</small></span>
+
+          <div class="gb-card__head">
+            <p class="kicker kicker--plain">LEAVE A NOTE</p>
+            <h2>留一张<em>便签</em></h2>
+            <p class="gb-card__hint">写给博主，也写给偶然路过的人。</p>
+          </div>
+
+          <label class="gb-field">
+            <span class="gb-field__label">
+              怎么称呼你
+              <small>选填 · {COMMENTS.maxGuestbookName} 字以内</small>
+            </span>
+            <input
+              class="gb-input"
+              type="text"
+              name="name"
+              maxlength={COMMENTS.maxGuestbookName}
+              placeholder="路过的人"
+              autocomplete="nickname"
+              data-gb-name
+            />
+          </label>
+
+          <label class="gb-field">
+            <span class="gb-field__label">
+              想说的话
+              <small>必填 · {COMMENTS.maxGuestbookLength} 字以内</small>
+            </span>
+            <span class="gb-message-wrap">
+              <textarea
+                class="gb-textarea"
+                name="message"
+                rows="5"
+                maxlength={COMMENTS.maxGuestbookLength}
+                placeholder="今天过得怎么样？或者，只是来打个招呼……"
+                required
+                data-gb-message></textarea>
+              <span class="gb-count"><b data-gb-count>0</b> / {COMMENTS.maxGuestbookLength}</span>
+            </span>
+          </label>
+
+          <p class="gb-error" role="alert" data-gb-error hidden></p>
+
+          <button class="btn gb-submit" type="submit">
+            <Icon name="github" size={17} /> 用 GitHub 发布留言
+          </button>
+          <p class="gb-card__note">
+            点击后会打开 GitHub 新建 Issue 页面。确认发布后回到这里，留言会自动贴上墙。
+          </p>
+
+          <div class="gb-pending" data-gb-pending hidden>
+            <p>已在新标签页打开 GitHub。发布完成后回到这里，留言墙会自动刷新。</p>
+            <div class="gb-pending__actions">
+              <a class="link-arrow" data-gb-pending-link href={newIssueUrl} target="_blank" rel="noopener noreferrer">
+                没有打开？点这里 <Icon name="arrow-up-right" size={14} />
+              </a>
+              <button class="link-arrow" type="button" data-gb-refresh>
+                <Icon name="refresh" size={14} /> 刷新留言墙
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div class="gb-tips reveal">
+          <p><span>01</span> 留言会公开显示，并同步保存在 GitHub Issues 中。</p>
+          <p><span>02</span> 需要登录 GitHub 账号确认发布，之后可在 GitHub 随时编辑或删除。</p>
+          <p><span>03</span> 请友善表达。广告或不当内容会被关闭隐藏。</p>
+        </div>
+      </aside>
+
+      <div class="gb-wall-col">
+        <div class="gb-wall-head">
+          <div>
+            <p class="kicker">NOTES WALL · 留言墙</p>
+            <h2>已经贴上的<em>话</em></h2>
+          </div>
+          <div class="gb-wall-tools">
+            <span class="gb-wall-count" data-gb-count-label>正在读取…</span>
+            <button class="gb-refresh" type="button" data-gb-refresh>
+              <Icon name="refresh" size={14} /><span>刷新</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="gb-status" role="status" aria-live="polite" data-gb-status></p>
+
+        <div class="gb-skeletons" data-gb-loading aria-hidden="true">
+          <div class="gb-skeleton">
+            <div class="gb-skeleton__row">
+              <span class="gb-skeleton__avatar"></span>
+              <span class="gb-skeleton__meta">
+                <i class="gb-skeleton__line" style="width: 44%"></i>
+                <i class="gb-skeleton__line gb-skeleton__line--sm" style="width: 28%"></i>
+              </span>
+            </div>
+            <div class="gb-skeleton__body">
+              <i class="gb-skeleton__line gb-skeleton__line--sm" style="width: 100%"></i>
+              <i class="gb-skeleton__line gb-skeleton__line--sm" style="width: 86%"></i>
+              <i class="gb-skeleton__line gb-skeleton__line--sm" style="width: 58%"></i>
+            </div>
+          </div>
+          <div class="gb-skeleton">
+            <div class="gb-skeleton__row">
+              <span class="gb-skeleton__avatar"></span>
+              <span class="gb-skeleton__meta">
+                <i class="gb-skeleton__line" style="width: 36%"></i>
+                <i class="gb-skeleton__line gb-skeleton__line--sm" style="width: 24%"></i>
+              </span>
+            </div>
+            <div class="gb-skeleton__body">
+              <i class="gb-skeleton__line gb-skeleton__line--sm" style="width: 94%"></i>
+              <i class="gb-skeleton__line gb-skeleton__line--sm" style="width: 72%"></i>
+            </div>
+          </div>
+          <div class="gb-skeleton">
+            <div class="gb-skeleton__row">
+              <span class="gb-skeleton__avatar"></span>
+              <span class="gb-skeleton__meta">
+                <i class="gb-skeleton__line" style="width: 48%"></i>
+                <i class="gb-skeleton__line gb-skeleton__line--sm" style="width: 30%"></i>
+              </span>
+            </div>
+            <div class="gb-skeleton__body">
+              <i class="gb-skeleton__line gb-skeleton__line--sm" style="width: 100%"></i>
+              <i class="gb-skeleton__line gb-skeleton__line--sm" style="width: 64%"></i>
+            </div>
+          </div>
+          <div class="gb-skeleton">
+            <div class="gb-skeleton__row">
+              <span class="gb-skeleton__avatar"></span>
+              <span class="gb-skeleton__meta">
+                <i class="gb-skeleton__line" style="width: 40%"></i>
+                <i class="gb-skeleton__line gb-skeleton__line--sm" style="width: 26%"></i>
+              </span>
+            </div>
+            <div class="gb-skeleton__body">
+              <i class="gb-skeleton__line gb-skeleton__line--sm" style="width: 90%"></i>
+              <i class="gb-skeleton__line gb-skeleton__line--sm" style="width: 78%"></i>
+              <i class="gb-skeleton__line gb-skeleton__line--sm" style="width: 42%"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="gb-state" data-gb-empty hidden>
+          <div class="gb-state__icon" aria-hidden="true">静</div>
+          <h3>留言墙还空着</h3>
+          <p>不如就由你写下第一张便签。一句问候、一点建议，或者只是「我来过」。</p>
+          <div class="gb-state__actions">
+            <button class="btn btn--sm" type="button" data-gb-empty-focus>
+              写第一张留言卡 <Icon name="arrow-up" size={14} />
+            </button>
+          </div>
+        </div>
+
+        <div class="gb-state" data-gb-error-state hidden>
+          <div class="gb-state__icon" aria-hidden="true">!</div>
+          <h3>留言墙暂时没有连上</h3>
+          <p data-gb-error-text>可能是网络波动，或者 GitHub API 正在休息。</p>
+          <div class="gb-state__actions">
+            <button class="btn btn--sm" type="button" data-gb-retry>再试一次</button>
+            <a class="link-arrow" href={issuesUrl} target="_blank" rel="noopener noreferrer">
+              直接去 GitHub 看 <Icon name="arrow-up-right" size={14} />
+            </a>
+          </div>
+        </div>
+
+        <ol class="gb-notes" data-gb-list hidden></ol>
+
+        <p class="gb-wall-foot">
+          <Icon name="github" size={14} />
+          留言同步自
+          <a href={issuesUrl} target="_blank" rel="noopener noreferrer">{COMMENTS.owner}/{COMMENTS.repo} · Issues</a>
+          ，点击任意留言可在 GitHub 回复。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { COMMENTS } from '../consts';
+  import {
+    collectGuestbookEntries,
+    createAvatar,
+    createEl,
+    errorMessage,
+    fetchOpenIssues,
+    formatFullDate,
+    guestbookIssueBody,
+    guestbookIssueTitle,
+    issueWebUrl,
+    newIssueWebUrl,
+    normalizeGuestbookName,
+    truncateText,
+    type GuestbookEntry,
+  } from '../scripts/comments';
+
+  const DRAFT_KEY = 'youyu-guestbook-draft';
+  const PENDING_TTL = 20 * 60 * 1000;
+
+  interface Draft {
+    name?: string;
+    message?: string;
+    pendingAt?: number;
+    pendingMessage?: string;
+    pendingUrl?: string;
+  }
+
+  interface PendingNote {
+    at: number;
+    message: string;
+    url: string;
+  }
+
+  type Tone = 'idle' | 'success' | 'error';
+
+  const form = document.querySelector<HTMLFormElement>('[data-gb-form]');
+  const nameInput = document.querySelector<HTMLInputElement>('[data-gb-name]');
+  const messageInput = document.querySelector<HTMLTextAreaElement>('[data-gb-message]');
+  const countEl = document.querySelector<HTMLElement>('[data-gb-count]');
+  const errorEl = document.querySelector<HTMLElement>('[data-gb-error]');
+  const pendingEl = document.querySelector<HTMLElement>('[data-gb-pending]');
+  const pendingLink = document.querySelector<HTMLAnchorElement>('[data-gb-pending-link]');
+  const statusEl = document.querySelector<HTMLElement>('[data-gb-status]');
+  const loadingEl = document.querySelector<HTMLElement>('[data-gb-loading]');
+  const errorState = document.querySelector<HTMLElement>('[data-gb-error-state]');
+  const errorText = document.querySelector<HTMLElement>('[data-gb-error-text]');
+  const emptyEl = document.querySelector<HTMLElement>('[data-gb-empty]');
+  const listEl = document.querySelector<HTMLElement>('[data-gb-list]');
+  const countLabel = document.querySelector<HTMLElement>('[data-gb-count-label]');
+  const refreshButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-gb-refresh]'));
+  const retryButton = document.querySelector<HTMLButtonElement>('[data-gb-retry]');
+  const emptyFocusButton = document.querySelector<HTMLButtonElement>('[data-gb-empty-focus]');
+
+  if (
+    form &&
+    nameInput &&
+    messageInput &&
+    countEl &&
+    errorEl &&
+    pendingEl &&
+    pendingLink &&
+    statusEl &&
+    loadingEl &&
+    errorState &&
+    errorText &&
+    emptyEl &&
+    listEl &&
+    countLabel
+  ) {
+    let pending: PendingNote | null = null;
+    let knownNumbers: Set<number> | null = null;
+    let hasLoadedOnce = false;
+    let loading = false;
+    let focusTimer: number | undefined;
+
+    const readDraft = (): Draft => {
+      try {
+        return JSON.parse(localStorage.getItem(DRAFT_KEY) ?? '{}') as Draft;
+      } catch {
+        return {};
+      }
+    };
+
+    const writeDraft = (draft: Draft) => {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      } catch {
+        /* localStorage may be unavailable in private mode */
+      }
+    };
+
+    const clearDraft = () => {
+      try {
+        localStorage.removeItem(DRAFT_KEY);
+      } catch {
+        /* ignore */
+      }
+    };
+
+    const persist = () => {
+      writeDraft({
+        name: nameInput.value,
+        message: messageInput.value,
+        ...(pending ? { pendingAt: pending.at, pendingMessage: pending.message, pendingUrl: pending.url } : {}),
+      });
+    };
+
+    const setError = (message: string, field?: HTMLInputElement | HTMLTextAreaElement) => {
+      errorEl.textContent = message;
+      errorEl.hidden = !message;
+      nameInput.removeAttribute('aria-invalid');
+      messageInput.removeAttribute('aria-invalid');
+      if (field && message) field.setAttribute('aria-invalid', 'true');
+    };
+
+    const setStatus = (message: string, tone: Tone = 'idle') => {
+      statusEl.textContent = message;
+      statusEl.classList.toggle('is-success', tone === 'success');
+      statusEl.classList.toggle('is-error', tone === 'error');
+    };
+
+    const syncCount = () => {
+      const length = messageInput.value.length;
+      countEl.textContent = String(length);
+      countEl.parentElement?.classList.toggle('is-near', length >= COMMENTS.maxGuestbookLength - 40);
+    };
+
+    const updatePendingUI = () => {
+      pendingEl.hidden = !pending;
+      if (pending) pendingLink.href = pending.url;
+    };
+
+    // Restore an unfinished note from the previous visit.
+    const saved = readDraft();
+    if (typeof saved.name === 'string') nameInput.value = saved.name.slice(0, COMMENTS.maxGuestbookName);
+    if (typeof saved.message === 'string') {
+      messageInput.value = saved.message.slice(0, COMMENTS.maxGuestbookLength);
+    }
+    if (
+      typeof saved.pendingAt === 'number' &&
+      typeof saved.pendingMessage === 'string' &&
+      typeof saved.pendingUrl === 'string' &&
+      Date.now() - saved.pendingAt < PENDING_TTL
+    ) {
+      pending = { at: saved.pendingAt, message: saved.pendingMessage, url: saved.pendingUrl };
+    }
+    syncCount();
+    updatePendingUI();
+
+    const renderEntry = (entry: GuestbookEntry): HTMLLIElement => {
+      const li = createEl('li', 'gb-note');
+      if (entry.isOwner) li.classList.add('gb-note--owner');
+      if (entry.pinned) li.classList.add('gb-note--pinned');
+
+      const article = createEl('article');
+
+      const head = createEl('header', 'gb-note__head');
+      head.append(createAvatar(entry.issue.user, 38));
+
+      const who = createEl('div', 'gb-note__who');
+      who.append(createEl('strong', '', truncateText(entry.name, 24)));
+      const login = entry.issue.user?.login ?? '';
+      const hasCustomName = entry.name.trim().toLowerCase() !== login.toLowerCase();
+      const sub = entry.isOwner
+        ? login
+          ? `@${login} · 博主`
+          : '博主'
+        : hasCustomName && login
+          ? `@${login}`
+          : 'GitHub 留言';
+      who.append(createEl('span', '', sub));
+      head.append(who);
+
+      const date = new Date(entry.issue.created_at);
+      const time = createEl('time', 'gb-note__time', formatFullDate(entry.issue.created_at));
+      time.dateTime = entry.issue.created_at;
+      if (!Number.isNaN(date.getTime())) time.title = date.toLocaleString('zh-CN');
+      head.append(time);
+
+      const text = createEl('p', 'gb-note__text', truncateText(entry.message, 1200));
+
+      const foot = createEl('footer', 'gb-note__foot');
+      foot.append(
+        createEl(
+          'span',
+          'gb-note__no',
+          entry.isOwner ? '博主留言' : `NO. ${String(entry.issue.number).padStart(2, '0')}`,
+        ),
+      );
+
+      const link = createEl('a', 'gb-note__link');
+      link.href = issueWebUrl(entry.issue.number);
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.append(document.createTextNode('查看 · 回复 '));
+      const arrow = createEl('span', '', '↗');
+      arrow.setAttribute('aria-hidden', 'true');
+      link.append(arrow);
+      foot.append(link);
+
+      article.append(head, text, foot);
+      li.append(article);
+      return li;
+    };
+
+    const renderEntries = (entries: GuestbookEntry[]) => {
+      const fragment = document.createDocumentFragment();
+      for (const entry of entries) fragment.append(renderEntry(entry));
+      listEl.replaceChildren(fragment);
+
+      loadingEl.hidden = true;
+      errorState.hidden = true;
+      const isEmpty = entries.length === 0;
+      emptyEl.hidden = !isEmpty;
+      listEl.hidden = isEmpty;
+      countLabel.textContent = isEmpty ? '还没有留言' : `共 ${entries.length} 条留言`;
+      hasLoadedOnce = true;
+    };
+
+    const loadIssues = async (force = false, fromFocus = false) => {
+      if (loading) return;
+      loading = true;
+      const wasLoaded = hasLoadedOnce;
+      refreshButtons.forEach((button) => {
+        button.disabled = true;
+        button.classList.add('is-loading');
+      });
+
+      if (!wasLoaded) {
+        loadingEl.hidden = false;
+        errorState.hidden = true;
+        emptyEl.hidden = true;
+        listEl.hidden = true;
+      } else if (!fromFocus) {
+        setStatus('正在刷新留言…');
+      }
+
+      try {
+        const issues = await fetchOpenIssues(force);
+        const entries = collectGuestbookEntries(issues);
+        const freshNumbers = new Set(entries.map((entry) => entry.issue.number));
+
+        let posted = false;
+        if (pending) {
+          const pendingMessage = pending.message.trim();
+          posted = entries.some(
+            (entry) =>
+              entry.message.trim() === pendingMessage &&
+              (knownNumbers === null || !knownNumbers.has(entry.issue.number)),
+          );
+        }
+
+        renderEntries(entries);
+        knownNumbers = freshNumbers;
+
+        if (pending && posted) {
+          pending = null;
+          nameInput.value = '';
+          messageInput.value = '';
+          syncCount();
+          clearDraft();
+          updatePendingUI();
+          setError('');
+          setStatus('留言已经贴到墙上啦，谢谢你。', 'success');
+        } else if (pending) {
+          setStatus('还没看到你的新留言。确认已在 GitHub 发布后，再点一次刷新。');
+        } else if (wasLoaded && !fromFocus) {
+          setStatus('留言墙已是最新。');
+        } else {
+          setStatus('');
+        }
+      } catch (error) {
+        const message = errorMessage(error);
+        if (hasLoadedOnce) {
+          setStatus(`刷新失败：${message}`, 'error');
+        } else {
+          loadingEl.hidden = true;
+          listEl.hidden = true;
+          emptyEl.hidden = true;
+          errorState.hidden = false;
+          errorText.textContent = message;
+          countLabel.textContent = '暂时无法读取';
+          setStatus('');
+        }
+      } finally {
+        loading = false;
+        refreshButtons.forEach((button) => {
+          button.disabled = false;
+          button.classList.remove('is-loading');
+        });
+      }
+    };
+
+    nameInput.addEventListener('input', () => {
+      nameInput.value = nameInput.value.replace(/[\r\n]/g, ' ');
+      nameInput.removeAttribute('aria-invalid');
+      if (errorEl.textContent) setError('');
+      persist();
+    });
+
+    messageInput.addEventListener('input', () => {
+      syncCount();
+      messageInput.removeAttribute('aria-invalid');
+      if (errorEl.textContent) setError('');
+      if (pending && messageInput.value.trim() !== pending.message) {
+        pending = null;
+        updatePendingUI();
+      }
+      persist();
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      setError('');
+
+      const message = messageInput.value.trim();
+      const name = normalizeGuestbookName(nameInput.value);
+
+      if (!message) {
+        setError('留言内容不能为空，写点什么再发布吧。', messageInput);
+        messageInput.focus();
+        return;
+      }
+      if (message.length > COMMENTS.maxGuestbookLength) {
+        setError(`留言最多 ${COMMENTS.maxGuestbookLength} 字，稍微精简一下吧。`, messageInput);
+        messageInput.focus();
+        return;
+      }
+
+      const url = newIssueWebUrl(guestbookIssueTitle(name), guestbookIssueBody(message));
+      pending = { at: Date.now(), message, url };
+      persist();
+      updatePendingUI();
+      setStatus('正在新标签页打开 GitHub…');
+      window.open(url, '_blank', 'noopener,noreferrer');
+      setStatus('发布完成后回到这里，留言墙会自动刷新。');
+    });
+
+    refreshButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        void loadIssues(true, false);
+      });
+    });
+
+    retryButton?.addEventListener('click', () => {
+      void loadIssues(true, false);
+    });
+
+    emptyFocusButton?.addEventListener('click', () => {
+      messageInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      window.setTimeout(() => messageInput.focus({ preventScroll: true }), 350);
+    });
+
+    const scheduleFocusRefresh = () => {
+      if (!pending || Date.now() - pending.at > PENDING_TTL) return;
+      window.clearTimeout(focusTimer);
+      focusTimer = window.setTimeout(() => {
+        void loadIssues(true, true);
+      }, 900);
+    };
+
+    window.addEventListener('focus', scheduleFocusRefresh);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) scheduleFocusRefresh();
+    });
+
+    void loadIssues();
+  }
+</script>

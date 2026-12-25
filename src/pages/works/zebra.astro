@@ -1,0 +1,291 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+
+const facts = [
+  {
+    no: '01',
+    title: '斑马',
+    text: '四条腿分大腿与小腿绕关节摆动，四腿相位错开；配合躯干起伏、尾巴甩动与蹄下尘土，跑出真正的节奏。',
+  },
+  {
+    no: '02',
+    title: '鹈鹕与单车',
+    text: '鹈鹕坐在自行车上，双腿反相踩踏，车轮辐条连续旋转，曲柄与脚踏转过一整圈。',
+  },
+  {
+    no: '03',
+    title: '草原',
+    text: '远、中、近三层草丛各自以不同速度平移，加上云、太阳光晕与飞鸟，构成完整视差。',
+  },
+];
+---
+
+<BaseLayout
+  title="草原上奔跑的斑马"
+  description="一匹斑马在草原上奔跑，旁边一只鹈鹕骑着自行车——纯 SVG + SMIL 手绘动画，没有 JavaScript，也没有 CSS。"
+>
+  <section class="zebra-page">
+    <div class="wrap">
+      <nav class="zebra-crumbs reveal" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span>/</span>
+        <a href="/projects/">作品</a>
+        <span>/</span>
+        <span aria-current="page">草原上奔跑的斑马</span>
+      </nav>
+
+      <header class="zebra-head">
+        <div class="reveal">
+          <p class="kicker">GALLOPING ZEBRA · 纯 SVG 动画</p>
+          <h1>草原上奔跑的<em>斑马</em></h1>
+        </div>
+        <p class="zebra-lede reveal" style="--reveal-delay:90ms">
+          一匹斑马在草原上奔跑，旁边一只鹈鹕骑着自行车。整幅画面由手写 SVG 与 SMIL 构成——没有一行 JavaScript，也没有一行 CSS。
+        </p>
+      </header>
+
+      <figure class="zebra-stage reveal" style="--reveal-delay:140ms">
+        <div class="zebra-stage__frame">
+          <img
+            src="/works/zebra/zebra-running.svg"
+            width="1200"
+            height="700"
+            alt="一匹斑马在草原上奔跑，旁边一只鹈鹕骑着自行车，草丛、云与尘土随动画流动"
+          />
+        </div>
+        <figcaption>
+          <span class="zebra-stage__meta"><i></i> 动画实时播放中 · 1200 × 700</span>
+          <span class="zebra-stage__tags">
+            <span>纯 SVG</span>
+            <span>SMIL 动画</span>
+            <span>零 JS</span>
+            <span>零 CSS</span>
+          </span>
+        </figcaption>
+      </figure>
+
+      <div class="zebra-notes">
+        {
+          facts.map((fact, i) => (
+            <article class="zebra-note reveal" style={`--reveal-delay:${i * 80}ms`}>
+              <span class="zebra-note__no">{fact.no}</span>
+              <h2>{fact.title}</h2>
+              <p>{fact.text}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="zebra-actions reveal">
+        <a class="btn" href="/projects/">
+          <span class="flip-x"><Icon name="arrow-right" size={16} /></span> 返回作品集
+        </a>
+        <a
+          class="btn btn--ghost"
+          href="https://github.com/CandiceLuo123/zebra-running"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Icon name="github" size={16} /> 在 GitHub 查看源码
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .zebra-page {
+    padding-top: clamp(2rem, 4vw, 3rem);
+    padding-bottom: clamp(1rem, 3vw, 2rem);
+  }
+
+  .zebra-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+
+  .zebra-crumbs a {
+    transition: color 0.2s ease;
+  }
+
+  .zebra-crumbs a:hover {
+    color: var(--accent);
+  }
+
+  .zebra-crumbs span[aria-current] {
+    color: var(--ink-soft);
+  }
+
+  .zebra-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: end;
+    gap: 1.6rem 3rem;
+    margin-top: clamp(1.8rem, 4vw, 3rem);
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .zebra-head h1 {
+    margin-top: 1rem;
+    font-size: clamp(2.5rem, 5.6vw, 4.6rem);
+    font-weight: 680;
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+  }
+
+  .zebra-head h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+  }
+
+  .zebra-lede {
+    color: var(--muted);
+    font-size: clamp(0.98rem, 1.3vw, 1.08rem);
+    line-height: 1.9;
+    padding-bottom: 0.3rem;
+  }
+
+  .zebra-stage {
+    border-radius: 26px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+
+  .zebra-stage__frame {
+    position: relative;
+    background: #1d392f;
+  }
+
+  .zebra-stage__frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(246, 240, 227, 0.14) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
+  }
+
+  .zebra-stage__frame img {
+    position: relative;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1200 / 700;
+    object-fit: cover;
+  }
+
+  .zebra-stage figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.8rem 1.4rem;
+    padding: 1rem 1.35rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .zebra-stage__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.05em;
+    color: var(--ink-soft);
+  }
+
+  .zebra-stage__meta i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3f8f6b;
+    box-shadow: 0 0 0 3px rgba(63, 143, 107, 0.18);
+  }
+
+  .zebra-stage__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .zebra-stage__tags span {
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+  }
+
+  .zebra-notes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2.2vw, 1.6rem);
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .zebra-note {
+    padding: 1.5rem 1.5rem 1.6rem;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--surface) 68%, transparent);
+  }
+
+  .zebra-note__no {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .zebra-note h2 {
+    margin-top: 0.75rem;
+    font-size: 1.35rem;
+    font-weight: 650;
+  }
+
+  .zebra-note p {
+    margin-top: 0.55rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.85;
+  }
+
+  .zebra-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: clamp(2rem, 4vw, 2.8rem);
+  }
+
+  .flip-x {
+    display: inline-flex;
+    transform: scaleX(-1);
+  }
+
+  .zebra-actions .btn:hover .flip-x {
+    transform: scaleX(-1) translateX(3px);
+  }
+
+  @media (max-width: 860px) {
+    .zebra-head {
+      grid-template-columns: 1fr;
+      gap: 1.1rem;
+    }
+
+    .zebra-notes {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
