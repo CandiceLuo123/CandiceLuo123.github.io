@@ -96,8 +96,14 @@ const newThreadHref = newIssueWebUrl(threadTitle(slug), body);
     <p data-pc-error-text>可能是网络波动，或者 GitHub API 正在休息。</p>
     <div class="pc-error__actions">
       <button class="btn btn--sm" type="button" data-pc-retry><Icon name="refresh" size={14} /> 再试一次</button>
-      <a class="link-arrow" href={issuesUrl} target="_blank" rel="noopener noreferrer">
-        直接去 GitHub 看 <Icon name="arrow-up-right" size={14} />
+      <a
+        class="link-arrow"
+        href={issuesUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-pc-error-link
+      >
+        去 GitHub 查看讨论串 <Icon name="arrow-up-right" size={14} />
       </a>
     </div>
   </div>
@@ -129,6 +135,7 @@ const newThreadHref = newIssueWebUrl(threadTitle(slug), body);
     formatFullDate,
     formatTimeAgo,
     issueWebUrl,
+    threadSearchUrl,
     truncateText,
     type RepoComment,
   } from '../scripts/comments';
@@ -150,6 +157,7 @@ const newThreadHref = newIssueWebUrl(threadTitle(slug), body);
     const emptyLinkLabel = root.querySelector<HTMLElement>('[data-pc-empty-link-label]');
     const errorEl = root.querySelector<HTMLElement>('[data-pc-error]');
     const errorText = root.querySelector<HTMLElement>('[data-pc-error-text]');
+    const errorLink = root.querySelector<HTMLAnchorElement>('[data-pc-error-link]');
     const listEl = root.querySelector<HTMLElement>('[data-pc-list]');
     const footEl = root.querySelector<HTMLElement>('[data-pc-foot]');
     const threadLink = root.querySelector<HTMLElement>('[data-pc-thread-link]');
@@ -172,6 +180,7 @@ const newThreadHref = newIssueWebUrl(threadTitle(slug), body);
       footEl
     ) {
       const newThreadHref = writeLink.href;
+      if (errorLink) errorLink.href = threadSearchUrl(slug);
       let loading = false;
       let hasLoaded = false;
 
@@ -280,7 +289,9 @@ const newThreadHref = newIssueWebUrl(threadTitle(slug), body);
           emptyLinkLabel.textContent = '写下第一条评论';
           showThreadLink(thread.number);
 
-          const comments = await fetchIssueComments(thread.number);
+          // Skip the second request when the fresh issue list already says there are no comments.
+          const comments =
+            thread.comments === 0 ? [] : await fetchIssueComments(thread.number, force);
           const fragment = document.createDocumentFragment();
           for (const comment of comments) fragment.append(renderComment(comment));
           listEl.replaceChildren(fragment);

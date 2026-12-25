@@ -132,7 +132,7 @@ draft: false              # true 时为草稿：不生成页面，也不出现�
 - **管理方式**：在 GitHub Issues 中直接编辑、关闭或删除对应 Issue 即可管理内容——关闭留言 Issue 会将其从留言墙隐藏；关闭文章讨论串会将其从评论区隐藏（同步脚本不会重新创建已存在的 Issue）。请友善表达，及时关闭广告或不当内容。
 - **开源说明**：评论内容保存在公开的 Issues 中，所有访客可见，并受 GitHub 社区准则约束；页面不会执行评论里的 HTML，全部以文本节点渲染。
 - **同步讨论串**：新增或修改文章后，可手动运行 `GITHUB_TOKEN=... node scripts/sync-comment-threads.mjs`（GitHub Actions 部署时会自动执行，并已配置 `issues: write` 权限）；脚本会扫描 `src/content/blog/*.md`，为还没有讨论串的文章创建一个 `[评论] <slug>` Issue，已存在（含已关闭）的会跳过。本地无 token 时脚本会安全跳过，不影响构建。
-- **限流**：未登录的 GitHub API 每个 IP 每小时 60 次请求，留言簿与文章评论各自在内存中缓存 1 分钟；如遇限流，页面会给出重试与「直接去 GitHub 看」的降级入口。
+- **限流**：未登录的 GitHub API 每个 IP 每小时 60 次请求，页面会在内存与 `sessionStorage` 中缓存结果（1–2 分钟），并在没有评论时跳过第二次请求；如遇限流，页面会给出重试与「去 GitHub 查看」的降级入口。
 
 ## 部署到 GitHub Pages
 

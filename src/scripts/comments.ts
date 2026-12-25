@@ -79,12 +79,48 @@ async function request<T>(path: string): Promise<T> {
   return (await response.json()) as T;
 }
 
+/**
+ * Two lightweight cache layers keep unauthenticated GitHub API usage low:
+ * an in-memory cache for refreshes inside one page, and sessionStorage so
+ * moving between the guestbook and articles does not re-fetch the same issues.
+ */
+const MEMORY_TTL = 60_000;
+const SESSION_TTL = 120_000;
+const SESSION_PREFIX = 'youyu:gh:v1:';
+
+function sessionGet<T>(key: string): { at: number; data: T } | null {
+  try {
+    const raw = sessionStorage.getItem(SESSION_PREFIX + key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { at?: unknown; data?: T };
+    if (typeof parsed.at !== 'number' || !('data' in parsed)) return null;
+    return { at: parsed.at, data: parsed.data as T };
+  } catch {
+    return null;
+  }
+}
+
+function sessionSet<T>(key: string, data: T): void {
+  try {
+    sessionStorage.setItem(SESSION_PREFIX + key, JSON.stringify({ at: Date.now(), data }));
+  } catch {
+    /* sessionStorage can be blocked in strict privacy modes */
+  }
+}
+
 let issueCache: { at: number; items: RepoIssue[] } | null = null;
-const ISSUE_CACHE_TTL = 60_000;
 
 export async function fetchOpenIssues(force = false): Promise<RepoIssue[]> {
-  if (!force && issueCache && Date.now() - issueCache.at < ISSUE_CACHE_TTL) {
-    return issueCache.items;
+  const now = Date.now();
+  if (!force) {
+    if (issueCache && now - issueCache.at < MEMORY_TTL) {
+      return issueCache.items;
+    }
+    const stored = sessionGet<RepoIssue[]>('issues');
+    if (stored && now - stored.at < SESSION_TTL) {
+      issueCache = { at: stored.at, items: stored.data };
+      return stored.data;
+    }
   }
 
   const raw = await request<Array<RepoIssue & { pull_request?: unknown }>>(
@@ -92,13 +128,30 @@ export async function fetchOpenIssues(force = false): Promise<RepoIssue[]> {
   );
   const items = raw.filter((item) => !item.pull_request);
   issueCache = { at: Date.now(), items };
+  sessionSet('issues', items);
   return items;
 }
 
-export async function fetchIssueComments(issueNumber: number): Promise<RepoComment[]> {
-  return request<RepoComment[]>(
+const commentCache = new Map<number, { at: number; items: RepoComment[] }>();
+
+export async function fetchIssueComments(issueNumber: number, force = false): Promise<RepoComment[]> {
+  const now = Date.now();
+  if (!force) {
+    const cached = commentCache.get(issueNumber);
+    if (cached && now - cached.at < MEMORY_TTL) return cached.items;
+    const stored = sessionGet<RepoComment[]>(`comments:${issueNumber}`);
+    if (stored && now - stored.at < SESSION_TTL) {
+      commentCache.set(issueNumber, { at: stored.at, items: stored.data });
+      return stored.data;
+    }
+  }
+
+  const items = await request<RepoComment[]>(
     `${REPO_PATH}/issues/${issueNumber}/comments?per_page=100&sort=created&direction=asc`,
   );
+  commentCache.set(issueNumber, { at: Date.now(), items });
+  sessionSet(`comments:${issueNumber}`, items);
+  return items;
 }
 
 /* --------------------------------------------------------------------------
@@ -110,6 +163,12 @@ export const threadTitle = (slug: string): string => `${COMMENTS.threadPrefix} $
 export function findThreadIssue(issues: RepoIssue[], slug: string): RepoIssue | null {
   const wanted = threadTitle(slug);
   return issues.find((issue) => issue.title.trim() === wanted) ?? null;
+}
+
+/** Fallback link that works even when the API is rate-limited. */
+export function threadSearchUrl(slug: string): string {
+  const query = `is:issue "${threadTitle(slug)}"`;
+  return `${ISSUES_URL}?q=${encodeURIComponent(query)}`;
 }
 
 /* --------------------------------------------------------------------------
