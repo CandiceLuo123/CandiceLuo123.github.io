@@ -1,0 +1,226 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import Icon from '../components/Icon.astro';
+import { sortPosts } from '../lib/posts';
+
+const posts = sortPosts(await getCollection('blog', ({ data }) => !data.draft));
+---
+
+<BaseLayout
+  title="我的收藏"
+  description="收藏在有余博客里想再读一遍的文章。收藏只保存在当前浏览器里，不会上传到任何地方。"
+>
+  <section class="page-head fav-head">
+    <div class="wrap">
+      <div class="page-head__deco" aria-hidden="true"></div>
+      <p class="kicker reveal">FAVORITES · 我的收藏</p>
+      <h1 class="page-head__title reveal" style="--reveal-delay:70ms">想再读一遍的，<br /><em>都在这里。</em></h1>
+      <p class="page-head__lede reveal" style="--reveal-delay:140ms">
+        在文章卡片或文章底部点一下「收藏」，它就会住进这间小书房。收藏只保存在当前浏览器里，不会上传到任何地方。
+      </p>
+      <div class="fav-meta reveal" style="--reveal-delay:200ms">
+        <span class="fav-meta__count" data-fav-page-count>正在整理收藏…</span>
+        <span class="fav-meta__note"><i class="fav-meta__dot" aria-hidden="true"></i> 仅保存在本机浏览器</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="fav-body" aria-label="收藏的文章">
+    <div class="wrap">
+      <p class="fav-loading" data-fav-loading>正在整理收藏…</p>
+      <noscript>
+        <p class="fav-noscript">
+          收藏夹需要启用 JavaScript 才能读取本机收藏。也可以直接去 <a href="/blog/">文章列表</a> 逛逛。
+        </p>
+      </noscript>
+
+      <div class="fav-empty" data-fav-empty hidden>
+        <div class="fav-empty__icon" aria-hidden="true"><Icon name="bookmark" size={30} /></div>
+        <p class="kicker kicker--plain">NOTHING SAVED YET</p>
+        <h2>书架还空着</h2>
+        <p class="fav-empty__text">
+          遇到喜欢的文章，点一下卡片上的书签，或文章底部的「收藏」，它就会出现在这里。
+        </p>
+        <div class="fav-empty__actions">
+          <a class="btn btn--sm" href="/blog/">去读文章 <Icon name="arrow-right" size={14} /></a>
+          <a class="link-arrow" href="/guestbook/">去留言簿坐坐 <Icon name="arrow-up-right" size={14} /></a>
+        </div>
+      </div>
+
+      {
+        posts.length > 0 && (
+          <div class="fav-grid" data-fav-grid hidden>
+            {posts.map((post) => (
+              <PostCard post={post} reveal={false} hidden />
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { FAVORITES_EVENT, FAVORITES_KEY, getFavorites } from '../scripts/engagement';
+
+  const grid = document.querySelector<HTMLElement>('[data-fav-grid]');
+  const emptyState = document.querySelector<HTMLElement>('[data-fav-empty]');
+  const loading = document.querySelector<HTMLElement>('[data-fav-loading]');
+  const countLabel = document.querySelector<HTMLElement>('[data-fav-page-count]');
+  const cards = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-fav-grid] [data-post-card]'),
+  );
+  const bySlug = new Map(cards.map((card) => [card.dataset.slug ?? '', card]));
+
+  const render = (): void => {
+    const favorites = getFavorites().filter((slug) => bySlug.has(slug));
+    const wanted = new Set(favorites);
+    for (const card of cards) {
+      card.hidden = !wanted.has(card.dataset.slug ?? '');
+    }
+    if (grid) {
+      for (const slug of favorites) {
+        const card = bySlug.get(slug);
+        if (card) grid.appendChild(card);
+      }
+      grid.hidden = favorites.length === 0;
+    }
+    if (emptyState) emptyState.hidden = favorites.length > 0;
+    if (loading) loading.hidden = true;
+    if (countLabel) {
+      countLabel.textContent = favorites.length > 0 ? `共 ${favorites.length} 篇收藏` : '还没有收藏';
+    }
+  };
+
+  render();
+  window.addEventListener(FAVORITES_EVENT, render);
+  window.addEventListener('storage', (event) => {
+    if (event.key === FAVORITES_KEY || event.key === null) render();
+  });
+</script>
+
+<style>
+  .fav-head {
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .fav-meta {
+    margin-top: 1.55rem;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.04em;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .fav-meta__count {
+    color: var(--ink-soft);
+  }
+
+  .fav-meta__note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .fav-meta__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3f8f6b;
+    box-shadow: 0 0 0 3px rgba(63, 143, 107, 0.16);
+  }
+
+  .fav-body {
+    padding-bottom: clamp(3rem, 7vw, 6rem);
+  }
+
+  .fav-loading,
+  .fav-noscript {
+    padding: 0.75rem 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .fav-noscript a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .fav-loading[hidden],
+  .fav-empty[hidden],
+  .fav-grid[hidden] {
+    display: none !important;
+  }
+
+  .fav-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.9rem, 3.6vw, 3rem) clamp(1.3rem, 2.6vw, 2.2rem);
+    align-items: start;
+  }
+
+  .fav-empty {
+    margin-top: 0.4rem;
+    padding: clamp(2.2rem, 5vw, 3.8rem) clamp(1.4rem, 4vw, 3rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    border: 1px dashed var(--line-strong);
+    border-radius: 26px;
+    background: color-mix(in srgb, var(--surface) 55%, transparent);
+  }
+
+  .fav-empty__icon {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 1.2rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: var(--shadow-card);
+    transform: rotate(-4deg);
+  }
+
+  .fav-empty h2 {
+    margin-top: 0.55rem;
+    font-size: clamp(1.7rem, 2.8vw, 2.2rem);
+    font-weight: 660;
+    letter-spacing: -0.02em;
+  }
+
+  .fav-empty__text {
+    margin-top: 0.7rem;
+    max-width: 30em;
+    color: var(--muted);
+    font-size: 0.93rem;
+    line-height: 1.85;
+  }
+
+  .fav-empty__actions {
+    margin-top: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.8rem 1.2rem;
+  }
+
+  @media (max-width: 720px) {
+    .fav-grid {
+      grid-template-columns: 1fr;
+      gap: 2.2rem;
+    }
+  }
+</style>

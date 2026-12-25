@@ -1,37 +1,124 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
-import { COMMENTS } from '../consts';
+import { ANONYMOUS_GUESTBOOK, COMMENTS } from '../consts';
 import '../styles/comments.css';
 
 const repoUrl = `https://github.com/${COMMENTS.owner}/${COMMENTS.repo}`;
 const issuesUrl = `${repoUrl}/issues`;
 const newIssueUrl = `${issuesUrl}/new`;
+const anonymousUrl = ANONYMOUS_GUESTBOOK.url.trim();
+const hasAnonymous = /^https?:\/\//i.test(anonymousUrl);
 ---
 
 <BaseLayout
   title="留言簿"
-  description="路过有余的话，留一句再走。留言簿由 GitHub Issues 托管，公开、克制、没有广告。"
+  description={hasAnonymous
+    ? '路过有余的话，留一句再走。不用注册账号的匿名留言板，以及由 GitHub Issues 托管的公开留言墙。'
+    : '路过有余的话，留一句再走。留言簿由 GitHub Issues 托管，公开、克制、没有广告。'}
 >
   <section class="page-head gb-page-head">
     <div class="wrap">
       <div class="page-head__deco" aria-hidden="true"></div>
       <p class="kicker reveal">GUESTBOOK · 留言簿</p>
       <h1 class="page-head__title reveal" style="--reveal-delay:70ms">路过的话，<br /><em>留一句再走。</em></h1>
-      <p class="page-head__lede reveal" style="--reveal-delay:140ms">
-        这里没有广告，也不用注册新账号。写下一张留言卡，用 GitHub 账号确认发布，它就会贴到留言墙上——给博主，也给偶然路过的每个人。
-      </p>
+      {
+        hasAnonymous ? (
+          <p class="page-head__lede reveal" style="--reveal-delay:140ms">
+            不用注册新账号——在匿名留言板写下昵称和留言，博主回复后会出现在你的留言下方。也可以继续用 GitHub 留言墙，把话留在 Issues 里。
+          </p>
+        ) : (
+          <p class="page-head__lede reveal" style="--reveal-delay:140ms">
+            这里没有广告，也不用注册新账号。写下一张留言卡，用 GitHub 账号确认发布，它就会贴到留言墙上——给博主，也给偶然路过的每个人。
+          </p>
+        )
+      }
       <div class="gb-meta reveal" style="--reveal-delay:200ms">
-        <span><i class="gb-meta__dot" aria-hidden="true"></i> GitHub Issues 托管</span>
-        <span>公开可见 · 可在 GitHub 随时编辑或删除</span>
-        <a href={issuesUrl} target="_blank" rel="noopener noreferrer">
-          去 GitHub 看原帖 <Icon name="arrow-up-right" size={13} />
-        </a>
+        {
+          hasAnonymous ? (
+            <>
+              <span><i class="gb-meta__dot" aria-hidden="true"></i> 匿名留言板 · 无需账号</span>
+              <span>博主回复会显示在你的留言下方</span>
+              <a href="#github-wall">跳到 GitHub 留言墙 <Icon name="chevron-down" size={13} /></a>
+            </>
+          ) : (
+            <>
+              <span><i class="gb-meta__dot" aria-hidden="true"></i> GitHub Issues 托管</span>
+              <span>公开可见 · 可在 GitHub 随时编辑或删除</span>
+              <a href={issuesUrl} target="_blank" rel="noopener noreferrer">
+                去 GitHub 看原帖 <Icon name="arrow-up-right" size={13} />
+              </a>
+            </>
+          )
+        }
       </div>
     </div>
   </section>
 
-  <section class="gb-body" aria-label="留言簿">
+  {
+    hasAnonymous && (
+      <section class="gb-anon" id="anonymous-board" aria-labelledby="gb-anon-title">
+        <div class="wrap">
+          <div class="gb-anon__head reveal">
+            <div>
+              <p class="kicker">ANONYMOUS BOARD · 匿名留言板</p>
+              <h2 id="gb-anon-title">不用账号，<em>写一句就好</em></h2>
+            </div>
+            <div class="gb-anon__tools">
+              <span class="gb-anon__badge"><i class="gb-meta__dot" aria-hidden="true"></i> 无需注册</span>
+              <a class="link-arrow" href={anonymousUrl} target="_blank" rel="noopener noreferrer">
+                新窗口打开 <Icon name="arrow-up-right" size={15} />
+              </a>
+            </div>
+          </div>
+          <div class="gb-board reveal" style="--reveal-delay:90ms">
+            <div class="gb-board__bar" aria-hidden="true">
+              <span class="gb-board__dots"><i></i><i></i><i></i></span>
+              <span class="gb-board__title">有余 · 匿名留言板</span>
+              <span class="gb-board__provider">由 {ANONYMOUS_GUESTBOOK.provider} 提供</span>
+            </div>
+            <iframe
+              class="gb-board__frame"
+              src={anonymousUrl}
+              title="有余 · 匿名留言板"
+              referrerpolicy="no-referrer"
+            ></iframe>
+            <noscript>
+              <p class="gb-board__noscript">
+                匿名留言板需要内嵌框架才能显示，请直接
+                <a href={anonymousUrl} target="_blank" rel="noopener noreferrer">在新窗口打开留言板</a>。
+              </p>
+            </noscript>
+          </div>
+          <div class="gb-anon__notes reveal" style="--reveal-delay:140ms">
+            <p><span>01</span> 不用注册：填个昵称、写下想说的话就能发布。</p>
+            <p><span>02</span> 可以留下邮箱，博主回复时你会收到邮件提醒；不留也可以。</p>
+            <p>
+              <span>03</span> 打不开内嵌留言板？
+              <a href={anonymousUrl} target="_blank" rel="noopener noreferrer">在新窗口打开</a>，留言同样有效。
+            </p>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="gb-body" id="github-wall" aria-label="留言簿">
+    {
+      hasAnonymous && (
+        <div class="wrap">
+          <div class="gb-github-head reveal">
+            <div>
+              <p class="kicker">GITHUB WALL · 留言墙</p>
+              <h2>有 GitHub 账号？<em>也留一张便签</em></h2>
+            </div>
+            <p class="gb-github-head__text">
+              用 GitHub 账号发布的留言会进入公开的 Issues 留言墙，可以随时编辑或删除，也会长期保留。
+            </p>
+          </div>
+        </div>
+      )
+    }
     <div class="wrap gb-layout">
       <aside class="gb-compose-col">
         <form class="gb-card" data-gb-form novalidate>

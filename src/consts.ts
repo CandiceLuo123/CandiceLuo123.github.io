@@ -19,6 +19,7 @@ export const NAV = [
   { href: '/blog/', label: '文章', en: 'Writing' },
   { href: '/projects/', label: '作品', en: 'Works' },
   { href: '/guestbook/', label: '留言', en: 'Guestbook' },
+  { href: '/favorites/', label: '收藏', en: 'Favorites' },
   { href: '/about/', label: '关于', en: 'About' },
 ];
 
@@ -44,6 +45,21 @@ export const COMMENTS = {
   guestbookMarker: '<!-- youyu:guestbook -->',
   maxGuestbookLength: 300,
   maxGuestbookName: 20,
+} as const;
+
+// 匿名留言板：不需要 GitHub 账号，访客填昵称即可留言，博主可在后台回复。
+// 在 https://atabook.org 注册并创建留言簿后，把留言板地址（如 https://yourname.atabook.org/）填到 url 即可。
+export const ANONYMOUS_GUESTBOOK = {
+  url: '',
+  provider: 'Atabook',
+  providerUrl: 'https://atabook.org',
+} as const;
+
+// 文章点赞：用 Abacus 免费计数 API 记录全站总赞数；同一浏览器只计一次，赞数缓存在浏览器里。
+export const LIKES = {
+  apiBase: 'https://abacus.jasoncameron.dev',
+  namespace: 'candiceluo123.github.io',
+  keyPrefix: 'like-',
 } as const;
 
 export type CoverVariant =

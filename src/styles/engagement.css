@@ -1,0 +1,221 @@
+/* ==========================================================================
+   有余 · Likes & favorites
+   Shared styles for [data-like-btn] / [data-fav-btn] and the toast message.
+   ========================================================================== */
+
+.engage-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s var(--ease);
+}
+
+.engage-btn svg {
+  flex: none;
+  transition:
+    color 0.25s ease,
+    fill 0.25s ease,
+    transform 0.3s var(--ease-spring);
+}
+
+.engage-btn:hover {
+  border-color: var(--line-strong);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  color: var(--ink);
+}
+
+.engage-btn:active {
+  transform: scale(0.96);
+}
+
+.engage-btn:disabled {
+  cursor: progress;
+}
+
+.engage-btn__count {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  opacity: 0.82;
+}
+
+.engage-btn__count[hidden] {
+  display: none !important;
+}
+
+/* Like --------------------------------------------------------------------- */
+.like-btn:not(.is-liked):hover {
+  border-color: color-mix(in srgb, var(--accent) 46%, var(--line));
+}
+
+.like-btn:not(.is-liked):hover svg {
+  color: var(--accent);
+}
+
+.like-btn.is-liked {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff8ef;
+}
+
+.like-btn.is-liked svg {
+  fill: currentColor;
+}
+
+.like-btn.is-liked:hover {
+  background: var(--accent-deep);
+  border-color: var(--accent-deep);
+  color: #fff8ef;
+}
+
+/* Favorite ----------------------------------------------------------------- */
+.fav-btn.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper-soft);
+}
+
+.fav-btn.is-active svg {
+  fill: currentColor;
+}
+
+.fav-btn.is-active:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper-soft);
+}
+
+/* Motion ------------------------------------------------------------------- */
+.engage-btn.is-popping svg {
+  animation: engage-pop 0.45s var(--ease-spring);
+}
+
+.engage-btn.is-shaking {
+  animation: engage-shake 0.32s ease;
+}
+
+.engage-btn.is-busy svg {
+  animation: engage-busy 0.8s ease-in-out infinite;
+}
+
+@keyframes engage-pop {
+  0% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.3) rotate(-8deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes engage-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes engage-busy {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+/* Count badge inside the header nav ---------------------------------------- */
+.nav-fav-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  margin-left: 0.32rem;
+  padding: 0 0.3rem;
+  border-radius: 99px;
+  background: var(--accent);
+  color: #fff8ef;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 600;
+  line-height: 1;
+  vertical-align: 0.08em;
+}
+
+[data-fav-count][hidden] {
+  display: none !important;
+}
+
+/* Toast -------------------------------------------------------------------- */
+.yy-toast {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(1.1rem, 3vw, 2rem);
+  z-index: 3000;
+  max-width: min(92vw, 440px);
+  padding: 0.72rem 1.05rem;
+  border-radius: 18px;
+  background: var(--ink);
+  color: var(--paper-soft);
+  font-size: 0.82rem;
+  font-weight: 550;
+  line-height: 1.5;
+  text-align: center;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 14px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.35s var(--ease);
+}
+
+.yy-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.yy-toast.is-error {
+  background: var(--accent-deep);
+  color: #fff8ef;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .engage-btn,
+  .engage-btn svg {
+    transition: none;
+    animation: none !important;
+  }
+
+  .yy-toast {
+    transition: opacity 0.2s ease;
+    transform: translate(-50%, 0);
+  }
+}

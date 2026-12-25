@@ -28,6 +28,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
             aria-current={isActive(item.href) ? 'page' : undefined}
           >
             {item.label}
+            {item.href === '/favorites/' && <span class="nav-fav-count" data-fav-count hidden>0</span>}
           </a>
         ))
       }
@@ -73,6 +74,9 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
           >
             <span class="mobile-link__num">0{i + 1}</span>
             <span class="mobile-link__label">{item.label}</span>
+            {item.href === '/favorites/' && (
+              <span class="nav-fav-count mobile-link__count" data-fav-count hidden>0</span>
+            )}
             <span class="mobile-link__en">{item.en}</span>
             <Icon name="arrow-up-right" size={20} />
           </a>
@@ -433,6 +437,20 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   }
   .mobile-menu.is-open .mobile-link:nth-child(4) {
     transition-delay: 260ms;
+  }
+  .mobile-menu.is-open .mobile-link:nth-child(5) {
+    transition-delay: 320ms;
+  }
+  .mobile-menu.is-open .mobile-link:nth-child(6) {
+    transition-delay: 380ms;
+  }
+  .mobile-link__count {
+    margin-left: 0;
+    align-self: center;
+    min-width: 1.45rem;
+    height: 1.45rem;
+    font-size: 0.64rem;
+    vertical-align: 0;
   }
 
   .mobile-link__num {

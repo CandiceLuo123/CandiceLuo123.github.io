@@ -149,6 +149,32 @@ const mailBody = encodeURIComponent(`${post.data.title}\n${post.data.description
             }
           </div>
           <div class="post-actions">
+            <button
+              class="engage-btn like-btn"
+              type="button"
+              data-like-btn
+              data-slug={post.id}
+              data-title={post.data.title}
+              aria-pressed="false"
+              aria-label={`点赞《${post.data.title}》`}
+            >
+              <Icon name="heart" size={16} />
+              <span class="engage-btn__label" data-like-label>赞</span>
+              <span class="engage-btn__count" data-like-count hidden></span>
+            </button>
+            <button
+              class="engage-btn fav-btn"
+              type="button"
+              data-fav-btn
+              data-slug={post.id}
+              data-title={post.data.title}
+              aria-pressed="false"
+              aria-label={`收藏《${post.data.title}》`}
+              title="收藏这篇文章"
+            >
+              <Icon name="bookmark" size={15} />
+              <span class="engage-btn__label" data-fav-label>收藏</span>
+            </button>
             <button class="copy-link" type="button" data-copy-link>
               <Icon name="link" size={15} />
               <span data-copy-label>复制文章链接</span>
@@ -973,11 +999,17 @@ const mailBody = encodeURIComponent(`${post.data.title}\n${post.data.description
 
     .post-actions {
       width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .post-actions .engage-btn,
     .copy-link {
-      flex: 1;
+      width: 100%;
+      flex: none;
       justify-content: center;
+      white-space: nowrap;
+      padding-inline: 0.6rem;
     }
   }
 </style>

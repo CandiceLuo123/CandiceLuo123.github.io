@@ -22,3 +22,6 @@ Thumbs.db
 # editors
 .vscode/
 .idea/
+
+# local secrets (like counter admin keys)
+.local/
