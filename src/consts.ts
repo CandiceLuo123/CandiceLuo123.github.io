@@ -50,7 +50,7 @@ export const COMMENTS = {
 // 匿名留言板：不需要 GitHub 账号，访客填昵称即可留言，博主可在后台回复。
 // 在 https://atabook.org 注册并创建留言簿后，把留言板地址（如 https://yourname.atabook.org/）填到 url 即可。
 export const ANONYMOUS_GUESTBOOK = {
-  url: '',
+  url: 'https://candiceluo.atabook.org/',
   provider: 'Atabook',
   providerUrl: 'https://atabook.org',
 } as const;
